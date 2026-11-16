@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="shortcut icon" href="{{ url_for('static', filename='/assets/img/trecelogo.webp') }}"
+            type="image/x-icon">
+        <link rel="stylesheet" href="{{ url_for('static', filename='/assets/css/style.css') }} ">
+
+        <title>{{pageTitle}}</title>
+    </head>
+
+    <body>
+        <div id="app">
+            <header class="page-header">
+                <div class="container">
+                    <a href="/" class="branding">
+                        <img src="{{ url_for('static', filename='assets/img/trecelogo.webp') }}" alt="" , height="48px">
+                        <h1>{{ pageTitle }}</h1>
+                    </a>
+                </div>
+            </header>
+            <main class="container">
+                <div class="container table-container">
+                    <table>
+                        <caption>
+                            <small>
+                                <i>
+                                    <!-- {{ RecordCount }} -->
+                                </i>
+                            </small>
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th>Taxpayer's Name</th>
+                                <th>Date Assessed</th>
+                                <th>Type of Tax</th>
+                                <th>Outside TMC</th>
+                                <th>Actual Gross Sales</th>
+                                <th>Adjusted Gross Sales</th>
+                                <th>Tax Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in TaxRecord %}
+                            <td>{{ record.TaxpayerName }}</td>
+                            <td>{{ record.DateAssessed.strftime("%Y-%m-%d") }}</td>
+                            <td>{{ record.TypeofTax }}</td>
+                            <td>
+                                <!-- If condition to render 1s and 0s to Yes or No -->
+                                {% if record.InTMC %}
+                                Yes
+                                {% else %}
+                                No
+                                {% endif %}
+                            </td>
+                            <td>₱ {{ "{:,.2f}".format(record.ActGrossSales) }}</td>
+                            <td>₱ {{ "{:,.2f}".format(record.AdjGrossSales) }}</td>
+                            <td>₱ {{ "{:,.2f}".format(record.TaxAmount) }}</td>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+            <footer class="page-footer">
+                <div class="container"></div>
+            </footer>
+        </div>
+    </body>
+
+</html>
