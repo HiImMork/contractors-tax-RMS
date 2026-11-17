@@ -1,9 +1,152 @@
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+/* Modal styles. Uses system colors (Canvas, CanvasText, Field) so the dialogs
+   follow whatever light/dark scheme style.css sets, without clashing with it. */
+
+.modal {
+	width: min(34rem, calc(100vw - 2rem));
+	padding: 0;
+	border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+	border-radius: 8px;
+	background: Canvas;
+	color: CanvasText;
+}
+
+.modal::backdrop {
+	background: rgb(0 0 0 / 0.5);
+}
+
+.modal[open] {
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	position: absolute;
+	animation: modal-in 0.15s ease-out;
+}
+
+@keyframes modal-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.modal[open] {
+		animation: none;
+	}
+}
+
+.modal-content {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 2rem);
+	margin: 0;
+}
+
+.modal-header,
+.modal-footer {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.9rem 1.25rem;
 }
 
 .modal-header {
-    
+	justify-content: space-between;
+	border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+}
+
+.modal-header h2 {
+	margin: 0;
+	font-size: 1.15rem;
+}
+
+.modal-footer {
+	justify-content: flex-end;
+	border-top: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+}
+
+.modal-body {
+	display: grid;
+	gap: 1rem;
+	padding: 1.25rem;
+	overflow-y: auto;
+}
+
+.modal-body p {
+	margin: 0;
+}
+
+.modal-close {
+	padding: 0.25rem 0.5rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+/* Form fields */
+.field {
+	display: grid;
+	gap: 0.3rem;
+	min-width: 0;
+}
+
+.field label {
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+
+.field input,
+.field textarea,
+.field select {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.5rem 0.65rem;
+	border: 1px solid color-mix(in srgb, CanvasText 35%, transparent);
+	border-radius: 6px;
+	background: Field;
+	color: FieldText;
+	font: inherit;
+}
+
+.field textarea {
+	resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field-check input:focus-visible,
+.modal-close:focus-visible {
+	outline: 2px solid Highlight;
+	outline-offset: 1px;
+}
+
+.field-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+}
+
+.field-check {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.field-hint {
+	font-size: 0.85rem;
+	opacity: 0.75;
+}
+
+@media (max-width: 30rem) {
+	.field-row {
+		grid-template-columns: 1fr;
+	}
 }

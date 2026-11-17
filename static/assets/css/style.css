@@ -139,6 +139,14 @@ a {
 	overflow: auto;
 }
 
+.table-container .table-header {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: var(--spacing-default) 0;
+}
+
 table {
 	width: 100%;
 	border-collapse: collapse;

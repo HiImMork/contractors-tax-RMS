@@ -1,10 +1,73 @@
-<link rel="stylesheet" href="{{url_for('static', filename='assests/modal.css')}}">
+<!-- Modal for adding and editing a record.
+One form serves both: records.js sets the form action, title and field values
+depending on which button opened it. Included from index.html. -->
+<!-- Tax rules from route.py (brackets, threshold, excess formula), read by records.js -->
+<script type="application/json" id="taxConfig">{{ tax_config|tojson }}</script>
 
-<!-- 
- TODO: Modal for entering data
- -->
- <div class="modal-content">
-    <header class="modal-header"></header>
-    <section class="modal-body"></section>
-    <footer class="modal-footer"></footer>
- </div>
+<dialog id="recordModal" class="modal" aria-labelledby="recordModalTitle">
+<form method="post" id="recordForm" class="modal-content" data-add-action="{{ url_for('AddRecord') }}">
+   <header class="modal-header">
+       <h2 id="recordModalTitle">New record</h2>
+       <button type="button" class="modal-close" data-close-modal aria-label="Close">
+           <i class="fa-solid fa-xmark"></i>
+       </button>
+   </header>
+
+   <section class="modal-body">
+       <div class="field">
+           <label for="recTaxpayerName">Taxpayer's name</label>
+           <input type="text" id="recTaxpayerName" name="TaxpayerName" required autocomplete="off">
+       </div>
+
+       <div class="field-row">
+           <div class="field">
+               <label for="recDateAssessed">Date assessed</label>
+               <input type="date" id="recDateAssessed" name="DateAssessed" required>
+           </div>
+           <div class="field">
+               <label for="recTypeofTax">Type of tax</label>
+               <select id="recTypeofTax" name="TypeofTax" required>
+                   {# Options come from TAX_TYPES in route.py; the first one (Contractor) is the default #}
+                   {% for tax_type in tax_types %}
+                   <option value="{{ tax_type }}" {{ 'selected' if loop.first }}>{{ tax_type }}</option>
+                   {% endfor %}
+               </select>
+           </div>
+       </div>
+
+       <div class="field-check">
+           <input type="checkbox" id="recInTMC" name="InTMC" value="1">
+           <label for="recInTMC">In TMC</label>
+       </div>
+
+       <div class="field-row">
+           <div class="field">
+               <label for="recActGrossSales">Actual gross sales (₱)</label>
+               <input type="number" id="recActGrossSales" name="ActGrossSales" min="0" step="0.01" required
+                   inputmode="decimal">
+           </div>
+           <div class="field">
+               <label for="recAdjGrossSales">Adjusted gross sales (₱)</label>
+               <!-- Calculated, never typed. Disabled, so it is not submitted: the server works it out. -->
+               <input type="number" id="recAdjGrossSales" name="AdjGrossSales" step="0.01" disabled>
+           </div>
+       </div>
+
+       <div class="field">
+           <label for="recTaxAmount">Tax amount (₱)</label>
+           <!-- Calculated, never typed. Disabled and unnamed, so it is not submitted: the server recalculates on save. -->
+           <input type="text" id="recTaxAmount" disabled aria-live="polite">
+       </div>
+
+       <p class="field-hint">Adjusted gross sales and tax are calculated automatically. Adjusted gross sales
+           equal the actual amount when In TMC is checked, otherwise
+           {{ '%g'|format(tax_config.outsideNumerator * 100 / tax_config.outsideDenominator) }}% of it.
+           Tax is based on the adjusted amount.</p>
+   </section>
+
+   <footer class="modal-footer">
+       <button type="button" class="btn btn-danger" data-close-modal>Cancel</button>
+       <button type="submit" class="btn btn-primary" id="recordSubmit">Save record</button>
+   </footer>
+</form>
+</dialog>

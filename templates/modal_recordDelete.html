@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="{{url_for('static', filename='assets/css/modal.css')}}">
+
+<dialog id="deleteModal" class="modal" aria-labelledby="deleteModalTitle">
+    <form method="post" id="deleteForm" class="modal-content">
+        <header class="modal-header">
+            <h2 id="deleteModalTitle">Delete record</h2>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </header>
+
+        <section class="modal-body">
+            <p>Delete the record for <b id="deleteTaxpayer"></b>? It will be moved to the archive.</p>
+
+            <div class="field">
+                <label for="deleteReason">Reason for deleting</label>
+                <textarea id="deleteReason" name="DeleteReason" rows="3" required pattern=".*\S.*"
+                    title="Enter a reason for deleting this record"></textarea>
+            </div>
+        </section>
+
+        <footer class="modal-footer">
+            <button type="button" class="btn" data-close-modal>Cancel</button>
+            <button type="submit" class="btn btn-danger">Delete record</button>
+        </footer>
+    </form>
+</dialog>
