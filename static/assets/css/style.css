@@ -4,7 +4,7 @@
 	--spacing-tenth: calc(var(--spacing-default) / 10);
 	--spacing-eight: calc(var(--spacing-default) / 8);
 	--spacing-fifth: calc(var(--spacing-default) / 5);
-	--spacing-quarter: calc(var(--spacing-double) / 4);
+	--spacing-quarter: calc(var(--spacing-default) / 4);
 	--spacing-third: calc(var(--spacing-default) / 3);
 	--spacing-half: calc(var(--spacing-default) / 2);
 	--spacing-default: 1rem;
@@ -88,6 +88,30 @@ a {
 	margin: 0 auto;
 }
 
+/* Buttons */
+.btn {
+	display: inline-flex;
+	gap: var(--spacing-quarter);
+	padding: var(--spacing-half);
+	border: none;
+	border-radius: var(--corner-radius);
+	font-size: 0.95rem;
+}
+
+.btn-primary {
+	background: var(--primary-500);
+	border: solid var(--primary-800);
+	border-width: 0 2px 2px 0;
+	color: var(--primary-100);
+}
+
+.btn-danger {
+	background: var(--accent-400);
+	border: solid var(--accent-800);
+	border-width: 0 2px 2px 0;
+	color: var(--accent-900);
+}
+
 #app {
     display: grid;
     grid-template-columns: 1fr;
@@ -116,6 +140,7 @@ a {
 }
 
 table {
+	width: 100%;
 	border-collapse: collapse;
 }
 
@@ -123,4 +148,14 @@ table th,
 table td {
 	border: 1px solid var(--text-600);
     padding: var(--spacing-quarter) var(--spacing-half);
+}
+
+table th {
+	background: var(--primary-200);
+}
+
+td.table-actions {
+	display: flex;
+	flex-flow: column nowrap;
+	gap: var(--spacing-quarter);
 }

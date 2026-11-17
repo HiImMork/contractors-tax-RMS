@@ -7,6 +7,7 @@
 
         <link rel="shortcut icon" href="{{ url_for('static', filename='/assets/img/trecelogo.webp') }}"
             type="image/x-icon">
+            https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css
         <link rel="stylesheet" href="{{ url_for('static', filename='/assets/css/style.css') }} ">
 
         <title>{{pageTitle}}</title>
@@ -17,18 +18,19 @@
             <header class="page-header">
                 <div class="container">
                     <a href="/" class="branding">
-                        <img src="{{ url_for('static', filename='assets/img/trecelogo.webp') }}" alt="" , height="48px">
+                        <img src="{{ url_for('static', filename='assets/img/trecelogo.webp') }}" alt="city seal" ,
+                            height="48px">
                         <h1>{{ pageTitle }}</h1>
                     </a>
                 </div>
             </header>
             <main class="container">
-                <div class="container table-container">
+                <div class="table-container">
                     <table>
                         <caption>
                             <small>
                                 <i>
-                                    <!-- {{ RecordCount }} -->
+                                    Showing all <b><u>{{ RecordCount }}</u></b> Records
                                 </i>
                             </small>
                         </caption>
@@ -41,12 +43,13 @@
                                 <th>Actual Gross Sales</th>
                                 <th>Adjusted Gross Sales</th>
                                 <th>Tax Amount</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for record in TaxRecord %}
                             <td>{{ record.TaxpayerName }}</td>
-                            <td>{{ record.DateAssessed.strftime("%Y-%m-%d") }}</td>
+                            <td>{{ record.DateAssessed }}</td>
                             <td>{{ record.TypeofTax }}</td>
                             <td>
                                 <!-- If condition to render 1s and 0s to Yes or No -->
@@ -59,6 +62,17 @@
                             <td>₱ {{ "{:,.2f}".format(record.ActGrossSales) }}</td>
                             <td>₱ {{ "{:,.2f}".format(record.AdjGrossSales) }}</td>
                             <td>₱ {{ "{:,.2f}".format(record.TaxAmount) }}</td>
+                            <td class="table-actions">
+                                <button type="button" class="btn btn-primary">
+                                    <i class="fa-regular fa-pen-to-square"></i>
+                                    <span class="text">Edit</span>
+                                    <!--  -->
+                                </button>
+                                <button type="button" class="btn btn-danger">
+                                    <i class="fa-solid fa-trash"></i>
+                                    <span class="text">Delete</span>
+                                </button>
+                            </td>
                             {% endfor %}
                         </tbody>
                     </table>

@@ -1,13 +1,10 @@
 from db_conn import fetch, init
 from flask import Flask as fsk, render_template, request, redirect, abort, url_for
 import calendar as calen
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 APP = fsk(__name__)
-DATE_TIME_FORMAT = ""
-# TODO: Date time format
-""" Currently still an empty string but the format to be displayed as "YYYY-MM-DD" in the index.html using Jinja. """
 
 """ TODO: Handler for Gross Sales of more than 2,000,000.
 Basically, the tax rate is 22960 + (Gross Sales - 2,000,000 * (1% of 90.75%)) if I'm not mistaken(?). It says here 22960 plus 90.75% of one percent in excess of 2,000,000. Remove this comment after fixing the formula. """
@@ -66,4 +63,4 @@ def TaxEntryForm():
 # FOR DEVELOPMENT AND TESTING PURPOSES ONLY.
 # Configuration for local server
 if __name__ == "__main__":
-    APP.run(host = "0.0.0.0", port = 5500, debug = False, )
+    APP.run(host = "0.0.0.0", port = 5500, debug = True)
