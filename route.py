@@ -1,7 +1,13 @@
 from db_conn import fetch, init
-from flask import Flask as fsk, render_template, request, redirect, abort, url_for
+import calendar
+from io import BytesIO
+from flask import Flask as fsk, render_template, request, redirect, abort, url_for, jsonify, send_file
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
 
 APP = fsk(__name__)
 
@@ -213,6 +219,251 @@ def DeleteRecord(RecordID):
 
     return redirect(url_for("DisplayTaxRecord"))
 
+# ---------------------------------------------------------------------------
+# Reports Generation
+# Every report is a list of the matching records with a total row. The on-screen preview
+# (JSON) and the Excel file are both built from buildReport(), so they can't disagree.
+# ---------------------------------------------------------------------------
+
+# Report types shown in the selector. "filters" lists the inputs each report needs.
+REPORTS = {
+    "year":    {"label": "Per Year",    "filters": ["year"]},
+    "quarter": {"label": "Per Quarter", "filters": ["year", "quarter"]},
+    "month":   {"label": "Per Month",   "filters": ["year", "month"]},
+    "all":     {"label": "All Records", "filters": []},
+}
+MONTH_NAMES = calendar.month_name[1:]  # January ... December
+
+# Columns of every report: (key, header, type)
+REPORT_COLUMNS = (
+    ("taxpayer", "Taxpayer's Name",      "text"),
+    ("date",     "Date Assessed",        "date"),
+    ("taxType",  "Type of Tax",          "text"),
+    ("inTmc",    "In TMC",               "text"),
+    ("actual",   "Actual Gross Sales",   "money"),
+    ("adjusted", "Adjusted Gross Sales", "money"),
+    ("tax",      "Tax Amount",           "money"),
+)
+MONEY_KEYS = [key for key, _, kind in REPORT_COLUMNS if kind == "money"]
+
+# SQL for the date filters. These are constants, never user input; the values are bound as parameters.
+# Dates are stored as YYYY-MM-DD (older rows may also carry a time); strftime reads both.
+YEAR_EXPR = "strftime('%Y', DateAssessed)"
+QUARTER_EXPR = "(CAST(strftime('%m', DateAssessed) AS INTEGER) + 2) / 3"
+MONTH_EXPR = "CAST(strftime('%m', DateAssessed) AS INTEGER)"
+
+
+def fetchRecords(conn, year=None, quarter=None, month=None):
+    """The records for the given period, oldest first. With no filters this is every record."""
+    conditions, params = [], []
+    if year is not None:
+        conditions.append(f"{YEAR_EXPR} = ?")
+        params.append(f"{year:04d}")
+    if quarter is not None:
+        conditions.append(f"{QUARTER_EXPR} = ?")
+        params.append(quarter)
+    if month is not None:
+        conditions.append(f"{MONTH_EXPR} = ?")
+        params.append(month)
+    where = ("WHERE " + " AND ".join(conditions)) if conditions else ""
+
+    return conn.execute(f"""
+        SELECT TaxpayerName, DateAssessed, TypeofTax, InTMC,
+               ActGrossSales, AdjGrossSales, TaxAmount
+        FROM TaxRecord
+        {where}
+        ORDER BY DateAssessed, ID
+    """, params).fetchall()
+
+
+def buildReport(conn, report_type, year=None, quarter=None, month=None):
+    """Builds one report as a plain dict (title, scope, columns, rows, totals)."""
+    records = fetchRecords(conn, year, quarter, month)
+
+    rows = [{
+        "taxpayer": rec["TaxpayerName"],
+        "date": str(rec["DateAssessed"])[:10],
+        "taxType": rec["TypeofTax"],
+        "inTmc": "Yes" if rec["InTMC"] else "No",
+        "actual": round(float(rec["ActGrossSales"]), 2),
+        "adjusted": round(float(rec["AdjGrossSales"]), 2),
+        "tax": round(float(rec["TaxAmount"]), 2),
+    } for rec in records]
+
+    # Decimal, so cents never drift when many rows are added up
+    totals = {key: float(sum((Decimal(str(row[key])) for row in rows), Decimal("0")))
+              for key in MONEY_KEYS}
+
+    if report_type == "year":
+        scope, file_tag = f"Year {year}", f"{year}"
+    elif report_type == "quarter":
+        scope, file_tag = f"Q{quarter} {year}", f"{year}-Q{quarter}"
+    elif report_type == "month":
+        scope, file_tag = f"{MONTH_NAMES[month - 1]} {year}", f"{year}-{month:02d}"
+    else:
+        scope, file_tag = "All records", "all"
+
+    return {
+        "type": report_type,
+        "title": REPORTS[report_type]["label"],
+        "scope": scope,
+        "fileTag": file_tag,
+        "count": len(rows),
+        "columns": [{"key": k, "header": h, "type": t} for k, h, t in REPORT_COLUMNS],
+        "rows": rows,
+        "totals": totals,
+    }
+
+
+def intParam(name, low, high):
+    """Reads a whole number from the query string, or stops with a 400 if it is missing or out of range."""
+    raw = request.args.get(name, "").strip()
+    if not (raw.isascii() and raw.isdecimal() and low <= int(raw) <= high):
+        abort(400, f"Invalid {name}")
+    return int(raw)
+
+
+def loadReport():
+    """Reads the report type and period from the query string, validates them and
+    returns the report. Shared by the preview and the Excel download."""
+    report_type = request.args.get("type", "")
+    if report_type not in REPORTS:
+        abort(400, "Unknown report type")
+
+    filters = REPORTS[report_type]["filters"]
+    year = intParam("year", 1900, 9999) if "year" in filters else None
+    quarter = intParam("quarter", 1, 4) if "quarter" in filters else None
+    month = intParam("month", 1, 12) if "month" in filters else None
+
+    conn = fetch()
+    try:
+        return buildReport(conn, report_type, year, quarter, month)
+    finally:
+        conn.close()
+
+
+def toExcelDate(text):
+    """A real date for Excel (so it can sort and filter), or the original text if it isn't one."""
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return text
+
+
+def buildWorkbook(report):
+    """Turns a report into an .xlsx workbook (openpyxl). Totals are SUM formulas, so the
+    sheet stays correct if someone edits a row. Excel calculates them when it opens the file."""
+    FONT = "Arial"
+    MONEY_FORMAT = '"₱"#,##0.00;("₱"#,##0.00);"-"'
+    WIDTHS = {"taxpayer": 30, "date": 16, "taxType": 16, "inTmc": 10,
+              "actual": 22, "adjusted": 22, "tax": 18}
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = report["title"]
+    columns = report["columns"]
+
+    ws["A1"] = f"Tax Report: {report['title']}"
+    ws["A1"].font = Font(name=FONT, size=14, bold=True)
+    ws["A2"] = f"{report['scope']}, {report['count']} record{'s' if report['count'] != 1 else ''}"
+    ws["A3"] = f"Generated {date.today().isoformat()}"
+    for ref in ("A2", "A3"):
+        ws[ref].font = Font(name=FONT, size=10)
+
+    header_row = 5
+    thin = Side(style="thin")
+    header_fill = PatternFill("solid", fgColor="D9E1F2")
+    for i, col in enumerate(columns, start=1):
+        cell = ws.cell(row=header_row, column=i, value=col["header"])
+        cell.font = Font(name=FONT, size=10, bold=True)
+        cell.fill = header_fill
+        cell.border = Border(bottom=thin)
+        cell.alignment = Alignment(horizontal="right" if col["type"] == "money" else "left",
+                                   vertical="center", wrap_text=True)
+
+    first = header_row + 1
+    for r, row in enumerate(report["rows"], start=first):
+        for i, col in enumerate(columns, start=1):
+            value = row[col["key"]]
+            if col["type"] == "date":
+                value = toExcelDate(value)
+            cell = ws.cell(row=r, column=i, value=value)
+            cell.font = Font(name=FONT, size=10)
+            if col["type"] == "money":
+                cell.number_format = MONEY_FORMAT
+            else:
+                cell.alignment = Alignment(horizontal="left")
+            if col["type"] == "date" and not isinstance(value, str):
+                cell.number_format = "yyyy-mm-dd"
+
+    if report["rows"]:
+        last = first + len(report["rows"]) - 1
+        total_row = last + 1
+        for i, col in enumerate(columns, start=1):
+            cell = ws.cell(row=total_row, column=i)
+            if i == 1:
+                cell.value = "Total"
+            elif col["type"] == "money":
+                letter = get_column_letter(i)
+                cell.value = f"=SUM({letter}{first}:{letter}{last})"
+                cell.number_format = MONEY_FORMAT
+                cell.alignment = Alignment(horizontal="right")
+            cell.font = Font(name=FONT, size=10, bold=True)
+            cell.border = Border(top=thin)
+        next_row = total_row + 1
+    else:
+        ws.cell(row=first, column=1, value="No records found.").font = Font(name=FONT, size=10, italic=True)
+        next_row = first + 1
+
+    # Notes: where the numbers come from and the rule behind the adjusted amount
+    factor = f"{OUTSIDE_TMC_FACTOR * 100:f}".rstrip("0").rstrip(".")
+    notes = [
+        "Source: Tax Records (TaxRecord table). Records are listed oldest first by date assessed.",
+        f"Adjusted gross sales equal the actual gross sales for records inside TMC, "
+        f"and {factor}% of the actual gross sales for records outside TMC.",
+    ]
+    for offset, text in enumerate(notes, start=1):
+        ws.cell(row=next_row + offset, column=1, value=text).font = Font(name=FONT, size=9, italic=True)
+
+    for i, col in enumerate(columns, start=1):
+        ws.column_dimensions[get_column_letter(i)].width = WIDTHS[col["key"]]
+    ws.freeze_panes = ws.cell(row=first, column=1)
+    wb.calculation.fullCalcOnLoad = True  # make sure Excel calculates the totals when opening
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    return buffer
+
+
+# Page with the report selector and the preview. Nothing is generated until the user asks.
+@APP.route("/reportsGeneration")
+def generateReport():
+    return render_template(
+        "reportsGeneration.html",
+        pageTitle="Reports Generation",
+        reports=REPORTS,
+        months=MONTH_NAMES,
+    )
+
+
+# Report data for the on-screen preview
+@APP.route("/reportsGeneration/data")
+def reportData():
+    return jsonify(loadReport())
+
+
+# The same report, downloaded as an .xlsx file
+@APP.route("/reportsGeneration/export")
+def reportExport():
+    report = loadReport()
+    filename = f"tax_report_{report['type']}_{report['fileTag']}_{date.today().isoformat()}.xlsx"
+    return send_file(
+        buildWorkbook(report),
+        as_attachment=True,
+        download_name=filename,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
 
 # FOR DEVELOPMENT AND TESTING PURPOSES ONLY.
 if __name__ == "__main__":

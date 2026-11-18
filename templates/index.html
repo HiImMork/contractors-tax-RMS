@@ -29,10 +29,16 @@
             <main class="container">
                 <div class="table-container">
                     <div class="table-header">
-                        <button type="button" class="btn btn-primary" id="NewRecordBtn">
-                            <i class="fa-regular fa-square-plus"></i>
-                            <span class="text">New Record</span>
-                        </button>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-primary" id="NewRecordBtn">
+                                <i class="fa-regular fa-square-plus"></i>
+                                <span class="text">New Record</span>
+                            </button>
+                            <a href="/reportsGeneration" class="btn btn-primary">
+                                <span class="text">Reports</span>
+                                <i class="fa-solid fa-table-columns"></i>
+                            </a>
+                        </div>
                         <span>Showing all <b><u>{{ RecordCount }}</u></b> Records.</span>
                     </div>
                     <table>

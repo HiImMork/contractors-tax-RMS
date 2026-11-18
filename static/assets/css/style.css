@@ -91,6 +91,7 @@ a {
 /* Buttons */
 .btn {
 	display: inline-flex;
+	justify-content: center;
 	gap: var(--spacing-quarter);
 	padding: var(--spacing-half);
 	border: none;
@@ -145,6 +146,12 @@ a {
 	justify-content: space-between;
 	align-items: center;
 	padding: var(--spacing-default) 0;
+}
+
+.table-header .btn-group {
+	display: flex;
+	justify-content: center;
+	gap: var(--spacing-half);
 }
 
 table {

@@ -1,0 +1,94 @@
+/* Reports page. Uses system colors so it follows whatever light/dark scheme style.css sets. */
+
+.report-back {
+    margin: 1rem 0 0;
+}
+
+.report-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.report-field {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.report-field[hidden] {
+    display: none;
+}
+
+.report-field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.report-field select,
+.report-field input {
+    min-width: 13rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid color-mix(in srgb, CanvasText 35%, transparent);
+    border-radius: 6px;
+    background: Field;
+    color: FieldText;
+    font: inherit;
+}
+
+.report-field select:focus-visible,
+.report-field input:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+}
+
+/* The year is a short number, so its box doesn't need to be as wide */
+#yearField input {
+    min-width: 0;
+    width: 8rem;
+}
+
+/* Save button sits at the far end of the selector row */
+.report-save {
+    margin-left: auto;
+}
+
+.report-controls .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.table-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+#reportTable[hidden] {
+    display: none;
+}
+
+/* Numbers line up on the right */
+#reportTable .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+#reportTable tfoot td {
+    font-weight: 700;
+    border-top: 2px solid color-mix(in srgb, CanvasText 30%, transparent);
+}
+
+.report-message {
+    margin: 1rem 0;
+}
+
+.report-message:empty {
+    display: none;
+}
+
+@media (max-width: 30rem) {
+    .report-save {
+        margin-left: 0;
+    }
+}
