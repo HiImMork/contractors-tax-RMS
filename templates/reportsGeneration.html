@@ -1,115 +1,148 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "index.html" %}
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-        <link rel="shortcut icon" href="{{ url_for('static', filename='assets/img/trecelogo.webp') }}"
-            type="image/x-icon">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-        <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/reports.css') }}">
-        <script src="{{ url_for('static', filename='library/scripts/reports.js') }}" defer></script>
-
-        <title>{{ pageTitle }}</title>
-    </head>
-
-    <body>
-        <div id="app">
-            <header class="page-header">
-                <div class="container">
-                    <a href="{{ url_for('DisplayTaxRecord') }}" class="branding">
-                        <img src="{{ url_for('static', filename='assets/img/trecelogo.webp') }}" alt="city seal"
-                            height="48px">
-                        <h1>{{ pageTitle }}</h1>
-                    </a>
-                </div>
-            </header>
-            <main>
-                <div class="container">
-                    <div id="reportsApp" data-data-url="{{ url_for('reportData') }}"
-                        data-export-url="{{ url_for('reportExport') }}">
-
-                        <p class="report-back">
-                            <a href="{{ url_for('DisplayTaxRecord') }}" class="btn">
-                                <i class="fa-solid fa-arrow-left"></i>
-                                <span class="text">Tax Records</span>
-                            </a>
-                        </p>
-
-                        <!-- Selector: the report type decides which inputs appear next to it.
-                             Nothing is generated until Generate is pressed. -->
-                        <div class="report-controls" role="group" aria-label="Report options">
-                            <div class="report-field">
-                                <label for="reportType">Report</label>
-                                <select id="reportType">
-                                    {% for key, report in reports.items() %}
-                                    <option value="{{ key }}">{{ report.label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-
-                            <div class="report-field" id="yearField" hidden>
-                                <label for="reportYear">Year</label>
-                                <input type="number" id="reportYear" min="1900" max="9999" step="1" required
-                                    inputmode="numeric">
-                            </div>
-
-                            <div class="report-field" id="quarterField" hidden>
-                                <label for="reportQuarter">Quarter</label>
-                                <select id="reportQuarter">
-                                    <option value="1">Q1 (Jan to Mar)</option>
-                                    <option value="2">Q2 (Apr to Jun)</option>
-                                    <option value="3">Q3 (Jul to Sep)</option>
-                                    <option value="4">Q4 (Oct to Dec)</option>
-                                </select>
-                            </div>
-
-                            <div class="report-field" id="monthField" hidden>
-                                <label for="reportMonth">Month</label>
-                                <select id="reportMonth">
-                                    {% for name in months %}
-                                    <option value="{{ loop.index }}">{{ name }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-
-                            <button type="button" class="btn btn-primary" id="generateReportBtn">
-                                <i class="fa-solid fa-table-list"></i>
-                                <span class="text">Generate</span>
-                            </button>
-
-                            <button type="button" class="btn report-save" id="saveReportBtn" disabled>
-                                <i class="fa-solid fa-file-excel"></i>
-                                <span class="text">Save as .xlsx</span>
-                            </button>
-                        </div>
-
-                        <!-- Preview of the generated report -->
-                        <div class="table-container" id="reportPreview">
-                            <div class="table-header">
-                                <h2 id="reportTitle"></h2>
-                                <span id="reportScope"></span>
-                            </div>
-                            <table id="reportTable" hidden>
-                                <thead></thead>
-                                <tbody></tbody>
-                                <tfoot></tfoot>
-                            </table>
-                            <p id="reportMessage" class="report-message" role="status" aria-live="polite">Choose a
-                                report, then select Generate.</p>
-                        </div>
-
-                        <!-- Report types, from route.py, read by reports.js -->
-                        <script type="application/json" id="reportsConfig">{{ {"reports": reports}|tojson }}</script>
-                    </div>
-                </div>
-            </main>
-            <footer class="page-footer">
-                <div class="container"></div>
-            </footer>
+{% block content %}
+<div id="reportsApp" data-data-url="{{ url_for('reportData') }}" data-export-url="{{ url_for('reportExport') }}">
+    <p class="report-back">
+        <a href="{{ url_for('DisplayTaxRecord') }}" class="btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span class="text">Tax Records</span>
+        </a>
+    </p>
+    <!-- Selector: the report type decides which inputs appear next to it. Nothing is generated until Generate is pressed. -->
+    <div class="report-controls" role="group" aria-label="Report options">
+        <div class="report-field">
+            <label for="reportType">Report</label>
+            <select id="reportType">
+                {% for key, report in reports.items() %}
+                <option value="{{ key }}">{{ report.label }}</option>
+                {% endfor %}
+            </select>
         </div>
-    </body>
 
-</html>
+        <div class="report-field" id="yearField" hidden>
+            <label for="reportYear">Year</label>
+            <input type="number" id="reportYear" min="1900" max="9999" step="1" required inputmode="numeric">
+        </div>
+
+        <div class="report-field" id="quarterField" hidden>
+            <label for="reportQuarter">Quarter</label>
+            <select id="reportQuarter">
+                <option value="1">Q1 (Jan to Mar)</option>
+                <option value="2">Q2 (Apr to Jun)</option>
+                <option value="3">Q3 (Jul to Sep)</option>
+                <option value="4">Q4 (Oct to Dec)</option>
+            </select>
+        </div>
+
+        <div class="report-field" id="monthField" hidden>
+            <label for="reportMonth">Month</label>
+            <select id="reportMonth">
+                {% for name in months %}
+                <option value="{{ loop.index }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generateReportBtn">
+            <i class="fa-solid fa-table-list"></i>
+            <span class="text">Generate</span>
+        </button>
+
+        <button type="button" class="btn report-save" id="saveReportBtn" disabled>
+            <i class="fa-solid fa-file-excel"></i>
+            <span class="text">Save as .xlsx</span>
+        </button>
+    </div>
+
+    <!-- Preview of the generated report -->
+    <div class="table-container" id="reportPreview">
+        <div class="table-header">
+            <h2 id="reportTitle"></h2>
+            <span id="reportScope"></span>
+        </div>
+        <table id="reportTable" hidden>
+            <thead></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+        </table>
+        <p id="reportMessage" class="report-message" role="status" aria-live="polite">Choose a
+            report, then select Generate.</p>
+    </div>
+
+    <!-- Report types, from route.py, read by reports.js -->
+    <script type="application/json" id="reportsConfig">{{ {"reports": reports}|tojson }}</script>
+</div>
+<div id="reportsApp" data-data-url="{{ url_for('reportData') }}" data-export-url="{{ url_for('reportExport') }}">
+
+    <p class="report-back">
+        <a href="{{ url_for('DisplayTaxRecord') }}" class="btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span class="text">Tax Records</span>
+        </a>
+    </p>
+
+    <!-- Selector: the report type decides which inputs appear next to it. Nothing is generated until Generate is pressed. -->
+    <div class="report-controls" role="group" aria-label="Report options">
+        <div class="report-field">
+            <label for="reportType">Report</label>
+            <select id="reportType">
+                {% for key, report in reports.items() %}
+                <option value="{{ key }}">{{ report.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="report-field" id="yearField" hidden>
+            <label for="reportYear">Year</label>
+            <input type="number" id="reportYear" min="1900" max="9999" step="1" required inputmode="numeric">
+        </div>
+
+        <div class="report-field" id="quarterField" hidden>
+            <label for="reportQuarter">Quarter</label>
+            <select id="reportQuarter">
+                <option value="1">Q1 (Jan to Mar)</option>
+                <option value="2">Q2 (Apr to Jun)</option>
+                <option value="3">Q3 (Jul to Sep)</option>
+                <option value="4">Q4 (Oct to Dec)</option>
+            </select>
+        </div>
+
+        <div class="report-field" id="monthField" hidden>
+            <label for="reportMonth">Month</label>
+            <select id="reportMonth">
+                {% for name in months %}
+                <option value="{{ loop.index }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generateReportBtn">
+            <i class="fa-solid fa-table-list"></i>
+            <span class="text">Generate</span>
+        </button>
+
+        <button type="button" class="btn report-save" id="saveReportBtn" disabled>
+            <i class="fa-solid fa-file-excel"></i>
+            <span class="text">Save as .xlsx</span>
+        </button>
+    </div>
+
+    <!-- Preview of the generated report -->
+    <div class="table-container" id="reportPreview">
+        <div class="table-header">
+            <h2 id="reportTitle"></h2>
+            <span id="reportScope"></span>
+        </div>
+        <table id="reportTable" hidden>
+            <thead></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+        </table>
+        <p id="reportMessage" class="report-message" role="status" aria-live="polite">Choose a
+            report, then select Generate.</p>
+    </div>
+
+    <!-- Report types, from route.py, read by reports.js -->
+    <script type="application/json" id="reportsConfig">{{ {"reports": reports}|tojson }}</script>
+</div>
+{% endblock %}

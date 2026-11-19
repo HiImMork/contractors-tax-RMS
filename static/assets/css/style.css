@@ -119,22 +119,7 @@ a {
     grid-template-rows: auto;
 }
 
-.page-header .container {
-	padding: var(--spacing-default);
-	background-color: var(--primary-800);
-}
-
-.page-header .branding {
-	width: max-content;
-	display: flex;
-	align-items: center;
-	gap: var(--spacing-double);
-	color: var(--text-100);
-	line-height: 0;
-}
-
 /* Main */
-
 /* Table */
 .table-container {
 	overflow: auto;

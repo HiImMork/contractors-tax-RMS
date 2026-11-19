@@ -10,99 +10,22 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
         <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/modal.css') }}">
-        <script src="{{ url_for('static', filename='library/scripts/records.js') }}" defer></script>
 
         <title>{{ pageTitle }}</title>
     </head>
 
     <body>
         <div id="app">
-            <header class="page-header">
-                <div class="container">
-                    <a href="/" class="branding">
-                        <img src="{{ url_for('static', filename='assets/img/trecelogo.webp') }}" alt="city seal"
-                            height="48px">
-                        <h1>{{ pageTitle }}</h1>
-                    </a>
-                </div>
-            </header>
+            <!-- Header -->
+            {% include "header.html" %}
+            <!-- Main Content -->
             <main class="container">
-                <div class="table-container">
-                    <div class="table-header">
-                        <div class="btn-group">
-                            <button type="button" class="btn btn-primary" id="NewRecordBtn">
-                                <i class="fa-regular fa-square-plus"></i>
-                                <span class="text">New Record</span>
-                            </button>
-                            <a href="/reportsGeneration" class="btn btn-primary">
-                                <span class="text">Reports</span>
-                                <i class="fa-solid fa-table-columns"></i>
-                            </a>
-                        </div>
-                        <span>Showing all <b><u>{{ RecordCount }}</u></b> Records.</span>
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Taxpayer's Name</th>
-                                <th>Date Assessed</th>
-                                <th>Type of Tax</th>
-                                <th>In TMC</th>
-                                <th>Actual Gross Sales</th>
-                                <th>Adjusted Gross Sales</th>
-                                <th>Tax Amount</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for record in TaxRecord %}
-                            <tr>
-                                <td>{{ record.TaxpayerName }}</td>
-                                <td>{{ record.DateAssessed }}</td>
-                                <td>{{ record.TypeofTax }}</td>
-                                <td>
-                                    {% if record.InTMC %}
-                                    Yes
-                                    {% else %}
-                                    No
-                                    {% endif %}
-                                </td>
-                                <td>₱ {{ "{:,.2f}".format(record.ActGrossSales) }}</td>
-                                <td>₱ {{ "{:,.2f}".format(record.AdjGrossSales) }}</td>
-                                <td>₱ {{ "{:,.2f}".format(record.TaxAmount) }}</td>
-                                <td class="table-actions">
-                                    <button type="button" class="btn btn-primary edit-record-btn"
-                                        data-action="{{ url_for('EditRecord', RecordID=record.id) }}"
-                                        data-taxpayer="{{ record.TaxpayerName }}"
-                                        data-date="{{ record.DateAssessed[:10] }}"
-                                        data-tax-type="{{ record.TypeofTax }}"
-                                        data-in-tmc="{{ 1 if record.InTMC else 0 }}"
-                                        data-actual="{{ record.ActGrossSales }}">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                        <span class="text">Edit</span>
-                                    </button>
-                                    <button type="button" class="btn btn-danger delete-record-btn"
-                                        data-action="{{ url_for('DeleteRecord', RecordID=record.id) }}"
-                                        data-taxpayer="{{ record.TaxpayerName }}">
-                                        <i class="fa-solid fa-trash"></i>
-                                        <span class="text">Delete</span>
-                                    </button>
-                                </td>
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="8">No records yet. Select New Record to add the first one.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                {% block content %}{% endblock %}
             </main>
-            <footer class="page-footer">
-                <div class="container"></div>
-            </footer>
+            <!-- Footer -->
+            {% include "footer.html" %}
         </div>
-
+        <!-- Modal -->
         {% include "modal_recordEntry.html" %}
         {% include "modal_recordDelete.html" %}
     </body>

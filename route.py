@@ -8,23 +8,13 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-
 APP = fsk(__name__)
 
-# TODO: confirm the excess formula against the official schedule.
-# 22,960 + 90.75% of 1% of the amount in excess of 2,000,000.
 EXCESS_THRESHOLD = Decimal("2000000")
 BASE_EXCESS_TAX = Decimal("22960")
 EXCESS_RATE = Decimal("0.9075") * Decimal("0.01")
-
-# Adjusted gross sales = actual gross sales when the taxpayer is inside TMC,
-# otherwise actual gross sales multiplied by this factor.
 OUTSIDE_TMC_FACTOR = Decimal("0.7")
-
-# Allowed values for Type of Tax. The first one is the default in the record modal.
 TAX_TYPES = ("Contractor", "Building")
-
-# Tax bracket: lower bound inclusive, upper bound exclusive, tax amount.
 TAX_BRACKET = [
     (0,         5_000,     55),
     (5_000,     10_000,    123),
@@ -48,7 +38,6 @@ TAX_BRACKET = [
 
 
 def computeTax(gross_sales) -> Decimal:
-    """Returns the tax for the given (adjusted) gross sales."""
     gs = Decimal(str(gross_sales))
     if gs < 0:
         raise ValueError("Gross sales cannot be negative")
@@ -59,24 +48,18 @@ def computeTax(gross_sales) -> Decimal:
         if lower <= gs < upper:
             return Decimal(tax)
 
-
 def taxConfig():
-    """The tax rules as plain numbers, for the modals' live tax preview.
-    Built from the constants above so the browser and the server can never disagree."""
     return {
         "brackets": [[lower, upper, tax] for lower, upper, tax in TAX_BRACKET],
         "threshold": float(EXCESS_THRESHOLD),
         "base": float(BASE_EXCESS_TAX),
         "rate": float(EXCESS_RATE),
-        # The outside-TMC factor as a whole-number ratio (0.7 -> 7/10), so the browser
-        # can round to the centavo exactly as the server does.
         "outsideNumerator": OUTSIDE_TMC_FACTOR.as_integer_ratio()[0],
         "outsideDenominator": OUTSIDE_TMC_FACTOR.as_integer_ratio()[1],
     }
 
 
 def parseMoney(raw, field):
-    """Turns form input like '1,250,000.5' into a non-negative Decimal with 2 places."""
     try:
         value = Decimal((raw or "").replace(",", "").strip())
     except InvalidOperation:
@@ -87,8 +70,6 @@ def parseMoney(raw, field):
 
 
 def parseRecordForm():
-    """Validates the add/edit form and returns the values ready for the database.
-    TaxAmount is always computed here, never taken from the client."""
     taxpayer = request.form.get("TaxpayerName", "").strip()
     tax_type = request.form.get("TypeofTax", "").strip()
     if not taxpayer:
@@ -96,7 +77,6 @@ def parseRecordForm():
     if tax_type not in TAX_TYPES:
         abort(400, "Invalid type of tax")
 
-    # Stored as text, so make sure it is a real YYYY-MM-DD date
     try:
         date_assessed = date.fromisoformat(request.form.get("DateAssessed", ""))
     except ValueError:
@@ -104,21 +84,19 @@ def parseRecordForm():
 
     in_tmc = 1 if request.form.get("InTMC") else 0
     actual = parseMoney(request.form.get("ActGrossSales"), "Actual Gross Sales")
-    # Adjusted gross sales are never taken from the form: inside TMC they equal the
-    # actual gross sales, outside TMC they are the actual gross sales times the factor.
     if in_tmc:
         adjusted = actual
     else:
         adjusted = (actual * OUTSIDE_TMC_FACTOR).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     tax = computeTax(adjusted)
 
-    # sqlite3 can't bind Decimal, so amounts are stored as floats
     return (
         taxpayer,
         date_assessed.isoformat(),
         tax_type,
         in_tmc,
-        float(actual),
+        # Store valeus below as float so it's parsable by sqlite3
+        float(actual), 
         float(adjusted),
         float(tax),
     )
@@ -137,7 +115,7 @@ def DisplayTaxRecord():
         conn.close()
 
     return render_template(
-        "index.html",
+        "taxRecord.html",
         TaxRecord=TaxRecord,
         pageTitle="Tax Records",
         RecordCount=len(TaxRecord),
@@ -145,15 +123,12 @@ def DisplayTaxRecord():
         tax_types=TAX_TYPES,
     )
 
-
-# Adds a new record
 @APP.route("/records/add", methods=["POST"])
 def AddRecord():
     values = parseRecordForm()
-
     conn = fetch()
     try:
-        with conn:  # commits on success, rolls back on error
+        with conn:
             conn.execute(
                 """INSERT INTO TaxRecord
                    (TaxpayerName, DateAssessed, TypeofTax, InTMC,
@@ -163,15 +138,11 @@ def AddRecord():
             )
     finally:
         conn.close()
-
     return redirect(url_for("DisplayTaxRecord"))
 
-
-# Edits an existing record
 @APP.route("/records/<int:RecordID>/edit", methods=["POST"])
 def EditRecord(RecordID):
     values = parseRecordForm()
-
     conn = fetch()
     try:
         with conn:
@@ -189,17 +160,13 @@ def EditRecord(RecordID):
 
     return redirect(url_for("DisplayTaxRecord"))
 
-
-# Deletes a record by copying it to RecordArchive first, together with the reason
 @APP.route("/records/<int:RecordID>/delete", methods=["POST"])
 def DeleteRecord(RecordID):
     reason = request.form.get("DeleteReason", "").strip()
     if not reason:
         abort(400, "A reason for deletion is required")
-
     conn = fetch()
     try:
-        # Archive and delete happen in one transaction: both succeed or neither does
         with conn:
             cur = conn.execute(
                 """INSERT INTO RecordArchive
@@ -219,22 +186,13 @@ def DeleteRecord(RecordID):
 
     return redirect(url_for("DisplayTaxRecord"))
 
-# ---------------------------------------------------------------------------
-# Reports Generation
-# Every report is a list of the matching records with a total row. The on-screen preview
-# (JSON) and the Excel file are both built from buildReport(), so they can't disagree.
-# ---------------------------------------------------------------------------
-
-# Report types shown in the selector. "filters" lists the inputs each report needs.
 REPORTS = {
     "year":    {"label": "Per Year",    "filters": ["year"]},
     "quarter": {"label": "Per Quarter", "filters": ["year", "quarter"]},
     "month":   {"label": "Per Month",   "filters": ["year", "month"]},
     "all":     {"label": "All Records", "filters": []},
 }
-MONTH_NAMES = calendar.month_name[1:]  # January ... December
-
-# Columns of every report: (key, header, type)
+MONTH_NAMES = calendar.month_name[1:]
 REPORT_COLUMNS = (
     ("taxpayer", "Taxpayer's Name",      "text"),
     ("date",     "Date Assessed",        "date"),
@@ -245,16 +203,12 @@ REPORT_COLUMNS = (
     ("tax",      "Tax Amount",           "money"),
 )
 MONEY_KEYS = [key for key, _, kind in REPORT_COLUMNS if kind == "money"]
-
-# SQL for the date filters. These are constants, never user input; the values are bound as parameters.
-# Dates are stored as YYYY-MM-DD (older rows may also carry a time); strftime reads both.
 YEAR_EXPR = "strftime('%Y', DateAssessed)"
 QUARTER_EXPR = "(CAST(strftime('%m', DateAssessed) AS INTEGER) + 2) / 3"
 MONTH_EXPR = "CAST(strftime('%m', DateAssessed) AS INTEGER)"
 
 
 def fetchRecords(conn, year=None, quarter=None, month=None):
-    """The records for the given period, oldest first. With no filters this is every record."""
     conditions, params = [], []
     if year is not None:
         conditions.append(f"{YEAR_EXPR} = ?")
@@ -277,9 +231,7 @@ def fetchRecords(conn, year=None, quarter=None, month=None):
 
 
 def buildReport(conn, report_type, year=None, quarter=None, month=None):
-    """Builds one report as a plain dict (title, scope, columns, rows, totals)."""
     records = fetchRecords(conn, year, quarter, month)
-
     rows = [{
         "taxpayer": rec["TaxpayerName"],
         "date": str(rec["DateAssessed"])[:10],
@@ -289,11 +241,8 @@ def buildReport(conn, report_type, year=None, quarter=None, month=None):
         "adjusted": round(float(rec["AdjGrossSales"]), 2),
         "tax": round(float(rec["TaxAmount"]), 2),
     } for rec in records]
-
-    # Decimal, so cents never drift when many rows are added up
     totals = {key: float(sum((Decimal(str(row[key])) for row in rows), Decimal("0")))
               for key in MONEY_KEYS}
-
     if report_type == "year":
         scope, file_tag = f"Year {year}", f"{year}"
     elif report_type == "quarter":
@@ -316,20 +265,15 @@ def buildReport(conn, report_type, year=None, quarter=None, month=None):
 
 
 def intParam(name, low, high):
-    """Reads a whole number from the query string, or stops with a 400 if it is missing or out of range."""
     raw = request.args.get(name, "").strip()
     if not (raw.isascii() and raw.isdecimal() and low <= int(raw) <= high):
         abort(400, f"Invalid {name}")
     return int(raw)
 
-
 def loadReport():
-    """Reads the report type and period from the query string, validates them and
-    returns the report. Shared by the preview and the Excel download."""
     report_type = request.args.get("type", "")
     if report_type not in REPORTS:
         abort(400, "Unknown report type")
-
     filters = REPORTS[report_type]["filters"]
     year = intParam("year", 1900, 9999) if "year" in filters else None
     quarter = intParam("quarter", 1, 4) if "quarter" in filters else None
@@ -343,7 +287,6 @@ def loadReport():
 
 
 def toExcelDate(text):
-    """A real date for Excel (so it can sort and filter), or the original text if it isn't one."""
     try:
         return date.fromisoformat(text)
     except ValueError:
@@ -351,8 +294,6 @@ def toExcelDate(text):
 
 
 def buildWorkbook(report):
-    """Turns a report into an .xlsx workbook (openpyxl). Totals are SUM formulas, so the
-    sheet stays correct if someone edits a row. Excel calculates them when it opens the file."""
     FONT = "Arial"
     MONEY_FORMAT = '"₱"#,##0.00;("₱"#,##0.00);"-"'
     WIDTHS = {"taxpayer": 30, "date": 16, "taxType": 16, "inTmc": 10,
@@ -415,7 +356,6 @@ def buildWorkbook(report):
         ws.cell(row=first, column=1, value="No records found.").font = Font(name=FONT, size=10, italic=True)
         next_row = first + 1
 
-    # Notes: where the numbers come from and the rule behind the adjusted amount
     factor = f"{OUTSIDE_TMC_FACTOR * 100:f}".rstrip("0").rstrip(".")
     notes = [
         "Source: Tax Records (TaxRecord table). Records are listed oldest first by date assessed.",
@@ -428,15 +368,12 @@ def buildWorkbook(report):
     for i, col in enumerate(columns, start=1):
         ws.column_dimensions[get_column_letter(i)].width = WIDTHS[col["key"]]
     ws.freeze_panes = ws.cell(row=first, column=1)
-    wb.calculation.fullCalcOnLoad = True  # make sure Excel calculates the totals when opening
-
+    wb.calculation.fullCalcOnLoad = True
     buffer = BytesIO()
     wb.save(buffer)
     buffer.seek(0)
     return buffer
 
-
-# Page with the report selector and the preview. Nothing is generated until the user asks.
 @APP.route("/reportsGeneration")
 def generateReport():
     return render_template(
@@ -446,14 +383,10 @@ def generateReport():
         months=MONTH_NAMES,
     )
 
-
-# Report data for the on-screen preview
 @APP.route("/reportsGeneration/data")
 def reportData():
     return jsonify(loadReport())
 
-
-# The same report, downloaded as an .xlsx file
 @APP.route("/reportsGeneration/export")
 def reportExport():
     report = loadReport()
