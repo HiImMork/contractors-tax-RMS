@@ -1,6 +1,9 @@
 :root {
 	font-size: 1rem;
 
+	--transition-effect-slow: 500ms ease-in-out;
+	--transition-effect-default: 250ms ease-in-out;
+	--transition-effect-quick: 250ms ease-in-out;
 	--spacing-tenth: calc(var(--spacing-default) / 10);
 	--spacing-eight: calc(var(--spacing-default) / 8);
 	--spacing-fifth: calc(var(--spacing-default) / 5);
@@ -70,6 +73,17 @@
 	--accent-800: #663500;
 	--accent-900: #331a00;
 	--accent-950: #1a0d00;
+	--success-50: #f1fced;
+	--success-100: #e4f8db;
+	--success-200: #c8f2b7;
+	--success-300: #adeb92;
+	--success-400: #91e56e;
+	--success-500: #76de4a;
+	--success-600: #5eb23b;
+	--success-700: #47852c;
+	--success-800: #2f591e;
+	--success-900: #182c0f;
+	--success-950: #0c1607;
 }
 
 * {
@@ -92,31 +106,53 @@ a {
 .btn {
 	display: inline-flex;
 	justify-content: center;
+	align-items: center;
 	gap: var(--spacing-quarter);
 	padding: var(--spacing-half);
-	border: none;
+	border-width: 0 2px 2px 0;
+	border-style: solid;
 	border-radius: var(--corner-radius);
-	font-size: 0.95rem;
+	font-size: 0.9rem;
+	transition:
+		background var(--transition-effect-default),
+		color var(--transition-effect-default),
+		border var(--transition-effect-default);
 }
 
 .btn-primary {
-	background: var(--primary-500);
-	border: solid var(--primary-800);
-	border-width: 0 2px 2px 0;
+	background-color: var(--primary-500);
+	border-color: var(--primary-800);
 	color: var(--primary-100);
 }
 
 .btn-danger {
-	background: var(--accent-400);
-	border: solid var(--accent-800);
-	border-width: 0 2px 2px 0;
+	background-color: var(--accent-400);
+	border-color: var(--accent-800);
 	color: var(--accent-900);
 }
 
+.btn-success {
+	background-color: var(--success-600);
+	border-color: var(--success-800);
+	color: var(--success-100);
+}
+
+.btn-primary:not(:disabled):hover {
+	background-color: var(--primary-700);
+}
+
+.btn-danger:not(:disabled):hover {
+	background-color: var(--accent-600);
+}
+
+.btn-success:not(:disabled):hover {
+	background-color: var(--success-700);
+}
+
 #app {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
+	display: grid;
+	grid-template-columns: 1fr;
+	grid-template-rows: auto;
 }
 
 /* Main */
@@ -147,7 +183,7 @@ table {
 table th,
 table td {
 	border: 1px solid var(--text-600);
-    padding: var(--spacing-quarter) var(--spacing-half);
+	padding: var(--spacing-quarter) var(--spacing-half);
 }
 
 table th {

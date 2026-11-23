@@ -72,7 +72,8 @@
         recordForm.reset();
         recordForm.action = recordForm.dataset.addAction;
         recordTitle.textContent = "New record";
-        recordSubmit.textContent = "Save record";
+        recordSubmit.innerHTML = `<i class="fa-regular fa-floppy-disk"></i>
+        <span class="text">Save record</span>`;
         // "en-CA" gives YYYY-MM-DD in the user's local time
         field.DateAssessed.value = new Date().toLocaleDateString("en-CA");
         syncAdjusted();
@@ -85,7 +86,8 @@
         recordForm.reset();
         recordForm.action = d.action;
         recordTitle.textContent = "Edit record";
-        recordSubmit.textContent = "Save changes";
+        recordSubmit.innerHTML = `<i class="fa-regular fa-floppy-disk"></i>
+        <span class="text">Save Changes</span>`
 
         field.TaxpayerName.value = d.taxpayer;
         field.DateAssessed.value = d.date;
