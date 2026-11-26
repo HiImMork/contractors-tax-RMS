@@ -169,10 +169,10 @@ def DeleteRecord(RecordID):
     try:
         with conn:
             cur = conn.execute(
-                """INSERT INTO RecordArchive
-                   (OriginalID, TaxpayerName, DateAssessed, TypeofTax, InTMC,
+                """INSERT INTO ArchivedRecords
+                   (TaxRecordID, TaxpayerName, DateAssessed, TaxType, InTMC,
                     ActGrossSales, AdjGrossSales, TaxAmount, DeleteReason)
-                   SELECT ID, TaxpayerName, DateAssessed, TypeofTax, InTMC,
+                   SELECT ID, TaxpayerName, DateAssessed, TaxType, InTMC,
                           ActGrossSales, AdjGrossSales, TaxAmount, ?
                    FROM TaxRecord
                    WHERE ID = ?""",

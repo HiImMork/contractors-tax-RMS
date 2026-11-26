@@ -2,6 +2,7 @@
 
 {% block content%}
 <script src="{{ url_for('static', filename='library/scripts/records.js') }}" defer></script>
+<script src="{{ url_for('static', filename='library/scripts/recordFilters.js') }}" defer></script>
 <div class="table-container">
     <div class="table-header">
         <div class="btn-group">
@@ -14,8 +15,50 @@
                 <i class="fa-solid fa-table-columns"></i>
             </a>
         </div>
-        <span>Showing all <b><u>{{ RecordCount }}</u></b> Records.</span>
+        <span id="recordCount" aria-live="polite">Showing all <b><u>{{ RecordCount }}</u></b> Records.</span>
     </div>
+
+    {% if TaxRecord %}
+    <!-- Search and filters. They act on the rows below as you type (see recordFilters.js). -->
+    <div class="record-filters" id="recordFilters" role="search" aria-label="Search and filter records">
+        <div class="filter-field">
+            <label for="filterName">Taxpayer's name</label>
+            <input type="search" id="filterName" placeholder="Search by name" autocomplete="off">
+        </div>
+
+        <div class="filter-field">
+            <label for="filterType">Type of tax</label>
+            <select id="filterType">
+                <option value="">All types</option>
+                {% for tax_type in tax_types %}
+                <option value="{{ tax_type }}">{{ tax_type }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <fieldset class="filter-group">
+            <legend>TMC</legend>
+            <div class="filter-row">
+                <label class="filter-check"><input type="checkbox" id="filterInside" checked> In TMC</label>
+                <label class="filter-check"><input type="checkbox" id="filterOutside" checked> Outside TMC</label>
+            </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+            <legend>Date assessed</legend>
+            <div class="filter-row">
+                <label class="filter-date">From <input type="date" id="filterFrom"></label>
+                <label class="filter-date">To <input type="date" id="filterTo"></label>
+            </div>
+        </fieldset>
+
+        <button type="button" class="btn btn-danger" id="clearFiltersBtn" disabled>
+            <i class="fa-solid fa-filter-circle-xmark"></i>
+            <span class="text">Clear</span>
+        </button>
+    </div>
+    {% endif %}
+
     <table>
         <thead>
             <tr>
@@ -31,7 +74,8 @@
         </thead>
         <tbody>
             {% for record in TaxRecord %}
-            <tr>
+            <tr data-record data-name="{{ record.TaxpayerName }}" data-type="{{ record.TypeofTax }}"
+                data-date="{{ record.DateAssessed[:10] }}" data-in-tmc="{{ 1 if record.InTMC else 0 }}">
                 <td>{{ record.TaxpayerName }}</td>
                 <td>{{ record.DateAssessed }}</td>
                 <td>{{ record.TypeofTax }}</td>
@@ -67,6 +111,12 @@
                 <td colspan="8">No records yet. Select New Record to add the first one.</td>
             </tr>
             {% endfor %}
+            {% if TaxRecord %}
+            <!-- Shown by recordFilters.js when the search and filters match nothing -->
+            <tr id="noMatchRow" hidden>
+                <td colspan="8" id="noMatchText">No records match the current search and filters.</td>
+            </tr>
+            {% endif %}
         </tbody>
     </table>
 </div>

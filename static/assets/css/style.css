@@ -195,3 +195,91 @@ td.table-actions {
 	flex-flow: column nowrap;
 	gap: var(--spacing-quarter);
 }
+
+#noMatchText {
+	text-align: center;
+	font-style: italic;
+}
+
+#noMatchText::before, #noMatchText::after {
+	content: " ~~~ ";
+}
+
+/* Filter for Table */
+.record-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 1rem;
+	margin: 0 0 1rem;
+}
+
+.filter-field,
+.filter-group {
+	display: grid;
+	gap: 0.3rem;
+	min-width: 0;
+}
+
+.filter-field label,
+.filter-group legend {
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+
+.filter-group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.filter-group legend {
+	padding: 0;
+	margin-bottom: 0.3rem;
+}
+
+.filter-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 2.5rem;
+}
+
+.filter-check,
+.filter-date {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-weight: 400;
+}
+
+.record-filters input[type="search"],
+.record-filters input[type="date"],
+.record-filters select {
+	padding: 0.5rem 0.65rem;
+	border: 1px solid color-mix(in srgb, CanvasText 35%, transparent);
+	border-radius: var(--corner-radius, 6px);
+	background: Field;
+	color: FieldText;
+	font: inherit;
+}
+
+.record-filters input[type="search"] {
+	min-width: 15rem;
+}
+
+.record-filters input:focus-visible,
+.record-filters select:focus-visible {
+	outline: 2px solid Highlight;
+	outline-offset: 1px;
+}
+
+.record-filters .btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+tr[hidden] {
+	display: none;
+}
