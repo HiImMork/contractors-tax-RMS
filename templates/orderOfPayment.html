@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="shortcut icon" href="{{ url_for('static', filename='assets/img/trecelogo.webp') }}"
+            type="image/x-icon">
+            <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/orderOfPayment.css') }}">
+        <script src="{{ url_for('static', filename='library/scripts/orderOfPayment.js') }}" defer></script>
+
+        <title>{{ pageTitle }} - {{ taxpayer }}</title>
+    </head>
+
+    <body>
+        <!-- On screen only: these are not printed -->
+        <div class="op-toolbar">
+            <a href="{{ url_for('DisplayTaxRecord') }}" class="btn btn-danger" id="closeBtn">
+                <i class="fa-solid fa-xmark"></i>
+                <span class="text">Close</span>
+            </a>
+            <span class="op-toolbar-hint">Prints on A5 paper. If the print preview shows a date or web address on the
+                paper, turn off "Headers and footers" in the print dialog.</span>
+            <button type="button" class="btn btn-success" id="printBtn">
+                <i class="fa-solid fa-print"></i>
+                <span class="text">Print</span>
+            </button>
+        </div>
+
+        <!-- The sheet: exactly one A5 page -->
+        <main class="op-sheet">
+            <img class="op-header" src="{{ url_for('static', filename='assets/img/documentHeader_BPLD_fixed.png') }}"
+                alt="Republic of the Philippines, Province of Cavite. Office of the City Mayor, Business Permit and Licensing Division, Trece Martires City">
+
+            <div class="op-content">
+                <h1 class="op-title">ORDER OF PAYMENT</h1>
+
+                <div class="op-date">
+                    <span class="op-fill">{{ date_assessed }}</span>
+                    <span class="op-date-label">Date</span>
+                </div>
+
+                <p class="op-to">
+                    <b>The City Treasurer</b><br>
+                    <b>Trece Martires City</b>
+                </p>
+
+                <p class="op-body">Please accept payment from <b class="op-fill">{{ taxpayer }}</b> the amount of
+                    <b class="op-fill op-amount">{{ tax_amount }}</b> in payment for:
+                </p>
+
+                <div class="op-row op-for">
+                    <b>{{ tax_type }}</b>
+                    <span class="op-fill op-amount">{{ tax_amount }}</span>
+                </div>
+
+                <div class="op-sales">
+                    <div class="op-row">
+                        <b>Gross Sales:</b>
+                        <span class="op-fill op-amount">{{ actual }}</span>
+                    </div>
+                    <div class="op-row">
+                        <b>Taxable amount:</b>
+                        <span class="op-fill op-amount">{{ adjusted }}</span>
+                    </div>
+                </div>
+
+                <div class="op-signatory">
+                    <b class="op-signatory-name">NANCY B. HERRERA</b>
+                    <i class="op-signatory-position">License Officer V</i>
+                </div>
+            </div>
+
+            <img class="op-footer" src="{{ url_for('static', filename='assets/img/documentFooter_BPLD.png') }}"
+                alt="Ground floor, City Hall Bldg., Governor's Drive, Brgy. San Agustin, Trece Martires City, Cavite. Telephone (046) 419-1313 local 116. Email bplo@trecemartirescity.gov.ph. Website www.trecemartirescity.gov.ph">
+        </main>
+    </body>
+
+</html>

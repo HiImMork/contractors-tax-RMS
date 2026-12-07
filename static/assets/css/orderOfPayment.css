@@ -1,0 +1,188 @@
+@page {
+	size: 148mm 210mm;
+	margin: 0;
+}
+
+:root {
+	--op-font: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+	--op-single: 13.43pt; /* one line of 11 pt Calibri */
+	--op-spaced: 15.44pt; /* the same with Word's 1.15 line spacing, used for most of the text */
+	--op-margin: 18pt; /* left and right margin of the text and the images */
+	--op-value-column: 209.5pt; /* where the amounts start, counted from the left margin */
+	--op-right-nudge: 1.4pt; /* Word ends right-aligned text a little before the margin; this matches it */
+}
+
+body {
+	background: #d9dce1;
+}
+
+.op-toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--spacing-default, 1rem);
+	padding: var(--spacing-half, 0.5rem) var(--spacing-default, 1rem);
+	background: Canvas;
+	color: CanvasText;
+	border-bottom: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+}
+
+.op-toolbar-hint {
+	flex: 1;
+	font-size: 0.85rem;
+	text-align: center;
+	opacity: 0.75;
+}
+
+/* ---- The sheet ---- */
+.op-sheet {
+	position: relative;
+	width: 148mm;
+	height: 210mm;
+	margin: 1.5rem auto;
+	overflow: hidden;
+	background: #fff;
+	color: #000;
+	font-family: var(--op-font);
+	font-size: 11pt;
+	line-height: var(--op-single);
+	box-shadow: 0 2px 12px rgb(0 0 0 / 0.25);
+}
+
+.op-sheet * {
+	margin: 0;
+	padding: 0;
+}
+
+/* Header and footer images: placed exactly where they are in the Word template */
+.op-header,
+.op-footer {
+	position: absolute;
+	left: calc(var(--op-margin) / 2);
+	height: auto;
+}
+
+.op-header {
+	top: 9.4pt;
+	width: 400.1pt;
+}
+
+.op-footer {
+	top: 468.2pt;
+	width: 400.7pt;
+}
+
+/* Everything between them. It flows from top to bottom, so a long name just pushes the rest down. */
+.op-content {
+	position: absolute;
+	top: 0;
+	left: var(--op-margin);
+	right: var(--op-margin);
+}
+
+.op-title {
+	margin-top: 109.5pt;
+	font-size: 12pt;
+	line-height: 14.65pt;
+	font-weight: 700;
+	text-align: center;
+}
+
+/* The date, with the word "Date" centered under it, at the right margin */
+.op-date {
+	width: fit-content;
+	margin: 18.2pt var(--op-right-nudge) 0 auto;
+	text-align: center;
+	line-height: var(--op-spaced);
+}
+
+.op-date > span {
+	display: block;
+}
+
+.op-date-label {
+	font-weight: 700;
+}
+
+.op-to {
+	margin-top: 11.8pt;
+}
+
+/* The sentence: first line indented half an inch */
+.op-body {
+	margin-top: 23.6pt;
+	text-indent: 36pt;
+	line-height: var(--op-spaced);
+}
+
+/* A label on the left and its amount in a column starting at the same place on every row */
+.op-row {
+	display: grid;
+	grid-template-columns: var(--op-value-column) 1fr;
+	line-height: var(--op-spaced);
+}
+
+.op-for {
+	margin-top: var(--op-spaced);
+}
+
+.op-sales {
+	margin-top: var(--op-spaced);
+}
+
+/* Values that come from the database are underlined, as in the template */
+.op-fill {
+	text-decoration: underline;
+	text-decoration-thickness: 0.7pt;
+	text-underline-offset: 1.2pt;
+}
+
+.op-amount {
+	white-space: nowrap; /* the peso sign and the number never split across two lines */
+}
+
+/* Signature line, name and position, centered on each other at the right margin */
+.op-signatory {
+	width: fit-content;
+	min-width: 93.2pt;
+	margin: 93.2pt var(--op-right-nudge) 0 auto;
+	text-align: center;
+}
+
+.op-signatory-name,
+.op-signatory-position {
+	display: block;
+}
+
+.op-signatory-name {
+	padding-top: 1.5pt;
+	border-top: 1pt solid #000;
+}
+
+/* ---- Print ---- */
+@media print {
+	html,
+	body {
+		margin: 0;
+		padding: 0;
+		background: #fff;
+	}
+
+	.op-toolbar {
+		display: none;
+	}
+
+	.op-sheet {
+		margin: 0;
+		box-shadow: none;
+		break-inside: avoid;
+	}
+
+	* {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+}

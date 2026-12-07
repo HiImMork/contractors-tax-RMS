@@ -168,11 +168,12 @@ def DeleteRecord(RecordID):
     conn = fetch()
     try:
         with conn:
+            # TaxRecord calls this column TypeofTax; the archive table calls it TaxType
             cur = conn.execute(
                 """INSERT INTO ArchivedRecords
                    (TaxRecordID, TaxpayerName, DateAssessed, TaxType, InTMC,
                     ActGrossSales, AdjGrossSales, TaxAmount, DeleteReason)
-                   SELECT ID, TaxpayerName, DateAssessed, TaxType, InTMC,
+                   SELECT ID, TaxpayerName, DateAssessed, TypeofTax, InTMC,
                           ActGrossSales, AdjGrossSales, TaxAmount, ?
                    FROM TaxRecord
                    WHERE ID = ?""",
@@ -185,6 +186,48 @@ def DeleteRecord(RecordID):
         conn.close()
 
     return redirect(url_for("DisplayTaxRecord"))
+
+def peso(value):
+    """A peso amount for printing, such as '₱ 3,953.00'. The space is non-breaking so the sign never lands alone on a line."""
+    amount = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return f"₱\u00a0{amount:,.2f}"
+
+def longDate(text):
+    """'2026-11-05' (or '2026-11-05 08:30:00') as 'November 5, 2026'. Anything that isn't a date is shown as it is."""
+    try:
+        d = date.fromisoformat(str(text)[:10])
+    except ValueError:
+        return str(text)
+    return f"{calendar.month_name[d.month]} {d.day}, {d.year}"
+
+# The Order of Payment for one record, laid out to print on A5 paper
+@APP.route("/records/<int:RecordID>/order-of-payment")
+def OrderOfPayment(RecordID):
+    conn = fetch()
+    try:
+        record = conn.execute(
+            """SELECT TaxpayerName, DateAssessed, TypeofTax,
+                      ActGrossSales, AdjGrossSales, TaxAmount
+               FROM TaxRecord
+               WHERE ID = ?""",
+            (RecordID,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if record is None:
+        abort(404)
+
+    return render_template(
+        "orderOfPayment.html",
+        pageTitle="Order of Payment",
+        taxpayer=record["TaxpayerName"],
+        date_assessed=longDate(record["DateAssessed"]),
+        tax_type=record["TypeofTax"],
+        actual=peso(record["ActGrossSales"]),
+        adjusted=peso(record["AdjGrossSales"]),
+        tax_amount=peso(record["TaxAmount"]),
+    )
 
 REPORTS = {
     "year":    {"label": "Per Year",    "filters": ["year"]},
