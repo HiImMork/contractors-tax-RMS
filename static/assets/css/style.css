@@ -125,6 +125,12 @@ a {
 	color: var(--primary-100);
 }
 
+.btn-secondary {
+	background-color: var(--secondary-500);
+	border-color: var(--secondary-700);
+	color: var(--secondary-900);
+}
+
 .btn-danger {
 	background-color: var(--accent-400);
 	border-color: var(--accent-800);
@@ -137,16 +143,28 @@ a {
 	color: var(--success-100);
 }
 
+.btn:not(:disabled):active {
+	translate: 1px 1px;
+}
+
 .btn-primary:not(:disabled):hover {
 	background-color: var(--primary-700);
+	color: var(--primary-200);
+}
+
+.btn-secondary:not(:disabled):hover {
+	background-color: var(--secondary-700);
+	color: var(--secondary-200);
 }
 
 .btn-danger:not(:disabled):hover {
 	background-color: var(--accent-600);
+	color: var(--accent-200);
 }
 
 .btn-success:not(:disabled):hover {
 	background-color: var(--success-700);
+	color: var(--success-200);
 }
 
 #app {
@@ -209,6 +227,7 @@ td.table-actions {
 .record-filters {
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: space-between;
 	align-items: flex-end;
 	gap: 1rem;
 	margin: 0 0 1rem;

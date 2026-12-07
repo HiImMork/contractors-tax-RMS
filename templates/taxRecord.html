@@ -54,7 +54,7 @@
 
         <button type="button" class="btn btn-danger" id="clearFiltersBtn" disabled>
             <i class="fa-solid fa-filter-circle-xmark"></i>
-            <span class="text">Clear</span>
+            <span class="text">Reset Filters</span>
         </button>
     </div>
     {% endif %}
@@ -97,6 +97,10 @@
                         data-actual="{{ record.ActGrossSales }}">
                         <i class="fa-regular fa-pen-to-square"></i>
                         <span class="text">Edit</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary print-op-btn">
+                        <i class="fa-solid fa-print"></i>
+                        <span class="text">Print</span>
                     </button>
                     <button type="button" class="btn btn-danger delete-record-btn"
                         data-action="{{ url_for('DeleteRecord', RecordID=record.id) }}"
