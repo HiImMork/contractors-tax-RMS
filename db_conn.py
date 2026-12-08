@@ -29,9 +29,9 @@ def init():
     # Holds copies of deleted TaxRecord rows, together with the reason for deletion.
     # OriginalID is deliberately not a foreign key: the original row no longer exists.
     conn.execute("""
-        CREATE TABLE IF NOT EXISTS "RecordArchive" (
+        CREATE TABLE IF NOT EXISTS "ArchivedRecords" (
         "ArchiveID"     INTEGER NOT NULL UNIQUE,
-        "OriginalID"    INTEGER NOT NULL,
+        "TaxRecordId"    INTEGER NOT NULL,
         "DateAssessed"  DATETIME NOT NULL,
         "TaxpayerName"  TEXT NOT NULL,
         "TypeofTax"     TEXT NOT NULL,
@@ -40,7 +40,7 @@ def init():
         "AdjGrossSales" INTEGER NOT NULL DEFAULT 0,
         "TaxAmount"     INTEGER NOT NULL DEFAULT 0,
         "DeleteReason"  TEXT NOT NULL,
-        "DeletedAt"     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "DateDeleted"     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY("ArchiveID" AUTOINCREMENT)
     );
     """)
