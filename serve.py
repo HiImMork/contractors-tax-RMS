@@ -10,5 +10,5 @@ logging.basicConfig(filename=LOG, level=logging.INFO,
 
 if __name__ == "__main__":
     db_conn.init()
-    logging.info("Starting on port 5500")
+    logging.info("Starting on port 13130")
     serve(APP, host="0.0.0.0", port=13130, threads=6)
