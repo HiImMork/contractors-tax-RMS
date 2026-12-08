@@ -1,3 +1,3 @@
 @echo off
-
-pythonw  serve.py
+cd .
+pythonw serve.py
