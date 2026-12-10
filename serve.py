@@ -4,9 +4,10 @@ from waitress import serve
 from route import APP
 import db_conn
 
-LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "server.log")
+# Logging
+""" LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "server.log")
 logging.basicConfig(filename=LOG, level=logging.INFO,
-                    format="%(asctime)s %(levelname)s %(message)s")
+                    format="%(asctime)s %(levelname)s %(message)s") """
 
 if __name__ == "__main__":
     db_conn.init()

@@ -14,7 +14,7 @@ EXCESS_THRESHOLD = Decimal("2000000")
 BASE_EXCESS_TAX = Decimal("22960")
 EXCESS_RATE = Decimal("0.9075") * Decimal("0.01")
 OUTSIDE_TMC_FACTOR = Decimal("0.7")
-TAX_TYPES = ("Contractor", "Building")
+TAX_TYPES = ("Contractor's Tax", "Building Tax")
 TAX_BRACKET = [
     (0,         5_000,     55),
     (5_000,     10_000,    123),
