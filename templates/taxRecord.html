@@ -22,12 +22,12 @@
     <!-- Search and filters. They act on the rows below as you type (see recordFilters.js). -->
     <div class="record-filters" id="recordFilters" role="search" aria-label="Search and filter records">
         <div class="filter-field">
-            <label for="filterName">Taxpayer's name</label>
-            <input type="search" id="filterName" placeholder="Search by name" autocomplete="off">
+            <label for="filterName">Taxpayer's Name:</label>
+            <input type="search" id="filterName" placeholder="Search by taxpayer's name" autocomplete="off">
         </div>
 
         <div class="filter-field">
-            <label for="filterType">Type of tax</label>
+            <label for="filterType">Type of Tax:</label>
             <select id="filterType">
                 <option value="">All types</option>
                 {% for tax_type in tax_types %}
@@ -37,7 +37,7 @@
         </div>
 
         <fieldset class="filter-group">
-            <legend>TMC</legend>
+            <legend>Location: </legend>
             <div class="filter-row">
                 <label class="filter-check"><input type="checkbox" id="filterInside" checked> In TMC</label>
                 <label class="filter-check"><input type="checkbox" id="filterOutside" checked> Outside TMC</label>
@@ -45,7 +45,7 @@
         </fieldset>
 
         <fieldset class="filter-group">
-            <legend>Date assessed</legend>
+            <legend>Date assessed:</legend>
             <div class="filter-row">
                 <label class="filter-date">From <input type="date" id="filterFrom"></label>
                 <label class="filter-date">To <input type="date" id="filterTo"></label>
