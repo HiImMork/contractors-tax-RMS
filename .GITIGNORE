@@ -5,3 +5,7 @@
 *.db-journal
 *.csv
 *.xlsx
+*.zip
+*.rar
+*.gz
+/venv/

@@ -450,6 +450,11 @@ def reportExport():
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
 
+@APP.route("/about")
+def about():
+    print("Welcome to the about page.")
+    return render_template("about.html", pageTitle = "About")
+
 # FOR DEVELOPMENT AND TESTING PURPOSES ONLY.
 if __name__ == "__main__":
     APP.run(host="0.0.0.0", port=5500, debug=True)

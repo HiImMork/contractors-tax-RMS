@@ -1,0 +1,20 @@
+main {
+	padding: var(--spacing-double) 0;
+}
+
+.section-header {
+	margin-bottom: var(--spacing-default);
+}
+
+.section-content {
+	line-height: 2;
+}
+
+.section-content p {
+	text-indent: var(--spacing-quadruple);
+	margin-bottom: var(--spacing-default);
+}
+
+.section-content ul {
+	margin-left: calc(var(--spacing-quadruple) + var(--spacing-double));
+}
