@@ -1,34 +1,33 @@
 @echo off
 setlocal
 
-set "PROJECT=%~dp0"
-if "%PROJECT:~-1%"=="\" set "PROJECT=%PROJECT:~0,-1%"
+set "PROJECT=%~dp0.."
+for %%I in ("%PROJECT%") do set "PROJECT=%%~fI"
 set "STARTUP=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
-set "SHORTCUT=%STARTUP%\Tax Records Server.lnk"
+set "LAUNCHER=%STARTUP%\Tax Records Server.vbs"
 
 if not exist "%PROJECT%\venv\Scripts\pythonw.exe" (
-    echo Could not find %PROJECT%\venv\Scripts\pythonw.exe
-    echo Create the virtual environment first: python -m venv venv
+    echo Could not find the virtual environment at:
+    echo   %PROJECT%\venv\Scripts\pythonw.exe
     pause
     exit /b 1
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$s = (New-Object -ComObject WScript.Shell).CreateShortcut('%SHORTCUT%');" ^
-  "$s.TargetPath = '%PROJECT%\start_server.bat';" ^
-  "$s.WorkingDirectory = '%PROJECT%';" ^
-  "$s.WindowStyle = 7;" ^
-  "$s.Description = 'Starts the Tax Records server in the background';" ^
-  "$s.Save()"
+rem The Startup folder runs .vbs files without a window, so the server starts hidden at login.
+> "%LAUNCHER%" (
+    echo Set shell = CreateObject("WScript.Shell"^)
+    echo shell.CurrentDirectory = "%PROJECT%"
+    echo shell.Run """%PROJECT%\venv\Scripts\pythonw.exe"" serve.py", 0, False
+)
 
 if errorlevel 1 (
-    echo Could not create the startup shortcut.
+    echo Could not create the startup file.
     pause
     exit /b 1
 )
 
-echo Startup shortcut created:
-echo %SHORTCUT%
-echo The server will start hidden the next time you log in.
-echo To start it now, run start_server.bat.
+echo Autostart installed.
+echo The server will start hidden at each login on port 1313.
+echo To remove it, delete "Tax Records Server.vbs" from:
+echo   %STARTUP%
 pause

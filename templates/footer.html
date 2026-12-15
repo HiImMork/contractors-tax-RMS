@@ -1,5 +1,42 @@
+{% block footer %}
 <link rel="stylesheet" href="{{ url_for('static', filename='/assets/css/footer.css') }}">
 
 <footer class="page-footer">
-    <div class="container"></div>
+    <div class="container">
+        <div>
+            <img src="{{ url_for('static', filename='assets/img/trecelogo.webp') }}" alt="">
+            <ul id="site-map">
+                <li class="list-header">Site Map</li>
+                <li>
+                    <a href="/">
+                        <i class="fa-solid fa-file-pen"></i>
+                        <span class="text">Tax Records</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/reportsGeneration">
+                        <i class="fa-solid fa-table"></i>
+                        <span class="text">Reports Generation</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <hr>
+        <div class="attribution">
+            <small>
+                <i>
+                    Designed and developed by Mark Simon S. Fabros.
+                    <a href="https://github.com/hiimmork">
+                        <i class="fa-brands fa-github"></i>
+                        <span class="text">HiImM0rk</span>
+                    </a>
+                </i>
+            </small>
+            <br>
+            <small>
+                &copy; 2026 Mark Simon S. Fabros. All rights reserved.
+            </small>
+        </div>
+    </div>
 </footer>
+{% endblock %}

@@ -36,6 +36,11 @@ TAX_BRACKET = [
     (1_000_000, 2_000_000, 22960),
 ]
 
+# How each stored Type of Tax is printed on the Order of Payment
+PRINT_TAX_LABELS = {
+    "Contractor's Tax": "Contractor's Business Tax",
+    "Building Tax": "Contractor's Business Tax (for building)",
+}
 
 def computeTax(gross_sales) -> Decimal:
     gs = Decimal(str(gross_sales))
@@ -200,6 +205,10 @@ def longDate(text):
         return str(text)
     return f"{calendar.month_name[d.month]} {d.day}, {d.year}"
 
+def printTaxLabel(stored):
+    """The wording printed for a stored Type of Tax. Unknown values are printed as they are."""
+    return PRINT_TAX_LABELS.get(stored, stored)
+
 # The Order of Payment for one record, laid out to print on A5 paper
 @APP.route("/records/<int:RecordID>/order-of-payment")
 def OrderOfPayment(RecordID):
@@ -223,7 +232,7 @@ def OrderOfPayment(RecordID):
         pageTitle="Order of Payment",
         taxpayer=record["TaxpayerName"],
         date_assessed=longDate(record["DateAssessed"]),
-        tax_type=record["TypeofTax"],
+        tax_type=printTaxLabel(record["TypeofTax"]),
         actual=peso(record["ActGrossSales"]),
         adjusted=peso(record["AdjGrossSales"]),
         tax_amount=peso(record["TaxAmount"]),
