@@ -1,11 +1,16 @@
+# Exclude development-only files
 /.git/
 /__pycache__/
+
+# Exclude spreadsheet and files that may contain personal information
+*.csv
+*.xlsx
 *.log
 *.db
 *.db-journal
-*.csv
-*.xlsx
+
+# Exclude compressed/archived files
 *.zip
 *.rar
 *.gz
-/venv/
+*.7z
