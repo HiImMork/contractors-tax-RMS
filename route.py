@@ -173,10 +173,9 @@ def DeleteRecord(RecordID):
     conn = fetch()
     try:
         with conn:
-            # TaxRecord calls this column TypeofTax; the archive table calls it TaxType
             cur = conn.execute(
                 """INSERT INTO ArchivedRecords
-                   (TaxRecordID, TaxpayerName, DateAssessed, TaxType, InTMC,
+                   (TaxRecordID, TaxpayerName, DateAssessed, TypeofTax, InTMC,
                     ActGrossSales, AdjGrossSales, TaxAmount, DeleteReason)
                    SELECT ID, TaxpayerName, DateAssessed, TypeofTax, InTMC,
                           ActGrossSales, AdjGrossSales, TaxAmount, ?
@@ -248,7 +247,7 @@ MONTH_NAMES = calendar.month_name[1:]
 REPORT_COLUMNS = (
     ("taxpayer", "Taxpayer's Name",      "text"),
     ("date",     "Date Assessed",        "date"),
-    ("taxType",  "Type of Tax",          "text"),
+    ("TypeofTax",  "Type of Tax",          "text"),
     ("inTmc",    "In TMC",               "text"),
     ("actual",   "Actual Gross Sales",   "money"),
     ("adjusted", "Adjusted Gross Sales", "money"),
@@ -287,7 +286,7 @@ def buildReport(conn, report_type, year=None, quarter=None, month=None):
     rows = [{
         "taxpayer": rec["TaxpayerName"],
         "date": str(rec["DateAssessed"])[:10],
-        "taxType": rec["TypeofTax"],
+        "TypeofTax": rec["TypeofTax"],
         "inTmc": "Yes" if rec["InTMC"] else "No",
         "actual": round(float(rec["ActGrossSales"]), 2),
         "adjusted": round(float(rec["AdjGrossSales"]), 2),
@@ -348,7 +347,7 @@ def toExcelDate(text):
 def buildWorkbook(report):
     FONT = "Arial"
     MONEY_FORMAT = '"₱"#,##0.00;("₱"#,##0.00);"-"'
-    WIDTHS = {"taxpayer": 30, "date": 16, "taxType": 16, "inTmc": 10,
+    WIDTHS = {"taxpayer": 30, "date": 16, "TypeofTax": 16, "inTmc": 10,
               "actual": 22, "adjusted": 22, "tax": 18}
 
     wb = Workbook()

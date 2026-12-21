@@ -1,6 +1,8 @@
 # Exclude development-only files
 /.git/
 /__pycache__/
+/.development/
+/venv/
 
 # Exclude spreadsheet and files that may contain personal information
 *.csv

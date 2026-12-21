@@ -188,7 +188,8 @@
 	// Decimal places allowed in actual gross sales, read from the box's own step:
 	// step="1" means whole pesos, step="0.01" means centavos.
 	const stepText = actualInput.getAttribute("step") || "1";
-	const amountDecimals = stepText === "any" ? 2 : (stepText.split(".")[1] || "").length;
+	const amountDecimals =
+		stepText === "any" ? 2 : (stepText.split(".")[1] || "").length;
 
 	// Each check returns a message saying what is wrong, or "" when the field is fine
 	const checks = [
@@ -196,7 +197,9 @@
 			input: field.TaxpayerName,
 			label: "Taxpayer's name",
 			test() {
-				return field.TaxpayerName.value.trim() ? "" : "Enter the taxpayer's name.";
+				return field.TaxpayerName.value.trim()
+					? ""
+					: "Enter the taxpayer's name.";
 			},
 		},
 		{
@@ -204,10 +207,12 @@
 			label: "Date assessed",
 			test() {
 				const input = field.DateAssessed;
-				if (input.validity.badInput) return "Enter a complete date: month, day and year.";
+				if (input.validity.badInput)
+					return "Enter a complete date: month, day and year.";
 				if (!input.value) return "Enter the date assessed.";
 				const year = Number(input.value.split("-")[0]);
-				if (year < 1900 || year > 9999) return "Enter a year between 1900 and 9999.";
+				if (year < 1900 || year > 9999)
+					return "Enter a year between 1900 and 9999.";
 				return "";
 			},
 		},
@@ -222,19 +227,10 @@
 			input: actualInput,
 			label: "Actual gross sales",
 			test() {
-				if (actualInput.validity.badInput) {
-					return "Use digits and a decimal point only, with no commas or letters.";
-				}
-				if (actualInput.value.trim() === "") return "Enter the actual gross sales.";
-				const amount = Number(actualInput.value);
-				if (!Number.isFinite(amount)) return "Enter a valid amount.";
-				if (amount < 0) return "Actual gross sales can't be negative.";
-				const scaled = amount * 10 ** amountDecimals;
-				if (Math.abs(scaled - Math.round(scaled)) > 1e-7) {
-					return amountDecimals === 0
-						? "Enter a whole number of pesos, without centavos."
-						: `Use at most ${amountDecimals} decimal place${amountDecimals === 1 ? "" : "s"}.`;
-				}
+				if (actualInput.value.trim() === "")
+					return "Actual Gross Sales field cannot be empty.";
+				if (Number(actualInput.value) < 0)
+					return "Actual gross sales cannot be a negative amount.";
 				return "";
 			},
 		},
