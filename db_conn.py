@@ -22,6 +22,7 @@ def init():
         "ActGrossSales"	INTEGER NOT NULL DEFAULT 0,
         "AdjGrossSales"	INTEGER NOT NULL DEFAULT 0,
         "TaxAmount"	    INTEGER NOT NULL DEFAULT 0,
+        "ProjectDescription" TEXT,
         PRIMARY KEY("id" AUTOINCREMENT)
     );
     """)
@@ -41,6 +42,7 @@ def init():
         "TaxAmount"     INTEGER NOT NULL DEFAULT 0,
         "DeleteReason"  TEXT NOT NULL,
         "DateDeleted"     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "ProjectDescription" TEXT,
         PRIMARY KEY("ArchiveID" AUTOINCREMENT)
     );
     """)

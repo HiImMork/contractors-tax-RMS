@@ -68,7 +68,10 @@
                 <label for="recTaxAmount">Tax amount (₱)</label>
                 <input type="text" id="recTaxAmount" disabled aria-live="polite">
             </div>
-
+            <div class="field">
+                <label for="ProjectDescription">Description</label>
+                <textarea name="ProjectDescription" id="ProjectDescription"></textarea>
+            </div>
             <p class="field-hint">Adjusted gross sales and tax are calculated automatically. Adjusted gross sales
                 equal the actual amount when In TMC is checked, otherwise
                 {{ '%g'|format(tax_config.outsideNumerator * 100 / tax_config.outsideDenominator) }}% of it.

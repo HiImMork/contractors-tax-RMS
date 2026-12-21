@@ -44,7 +44,7 @@
 .modal-content {
 	display: flex;
 	flex-direction: column;
-	max-height: calc(100vh - 2rem);
+	max-height: calc(100dvh - 2rem);
 	margin: 0;
 }
 
@@ -116,6 +116,13 @@
 	font: inherit;
 }
 
+label:has(+ input:required)::after,
+label:has(+ textarea:required)::after,
+label:has(+ select:required)::after {
+	content: " *";
+	color: crimson;
+}
+
 .field textarea {
 	resize: vertical;
 }
@@ -152,42 +159,42 @@
 }
 
 .form-errors {
-    padding: 0.75rem 1rem;
-    border-left: 4px solid color-mix(in srgb, red 80%, CanvasText);
-    border-radius: var(--corner-radius, 6px);
-    background: color-mix(in srgb, red 9%, Canvas);
+	padding: 0.75rem 1rem;
+	border-left: 4px solid color-mix(in srgb, red 80%, CanvasText);
+	border-radius: var(--corner-radius, 6px);
+	background: color-mix(in srgb, red 9%, Canvas);
 }
- 
+
 .form-errors-title {
-    margin: 0 0 0.4rem;
-    font-weight: 700;
+	margin: 0 0 0.4rem;
+	font-weight: 700;
 }
- 
+
 .form-errors ul {
-    margin: 0;
-    padding-left: 1.25rem;
+	margin: 0;
+	padding-left: 1.25rem;
 }
- 
+
 .form-errors a {
-    color: inherit;
-    font-weight: 600;
-    text-decoration: underline;
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
 }
- 
+
 .field-error {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: color-mix(in srgb, red 75%, CanvasText);
+	margin: 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: color-mix(in srgb, red 75%, CanvasText);
 }
- 
+
 .field-error[hidden],
 .form-errors[hidden] {
-    display: none;
+	display: none;
 }
- 
+
 .field input[aria-invalid="true"],
 .field select[aria-invalid="true"] {
-    border-color: color-mix(in srgb, red 80%, CanvasText);
-    box-shadow: 0 0 0 1px color-mix(in srgb, red 80%, CanvasText);
+	border-color: color-mix(in srgb, red 80%, CanvasText);
+	box-shadow: 0 0 0 1px color-mix(in srgb, red 80%, CanvasText);
 }

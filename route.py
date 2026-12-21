@@ -77,6 +77,7 @@ def parseMoney(raw, field):
 def parseRecordForm():
     taxpayer = request.form.get("TaxpayerName", "").strip()
     tax_type = request.form.get("TypeofTax", "").strip()
+    project_description = request.form.get("ProjectDescription", "").strip()
     if not taxpayer:
         abort(400, "Taxpayer name is required")
     if tax_type not in TAX_TYPES:
@@ -104,6 +105,7 @@ def parseRecordForm():
         float(actual), 
         float(adjusted),
         float(tax),
+        project_description
     )
 
 
@@ -137,8 +139,8 @@ def AddRecord():
             conn.execute(
                 """INSERT INTO TaxRecord
                    (TaxpayerName, DateAssessed, TypeofTax, InTMC,
-                    ActGrossSales, AdjGrossSales, TaxAmount)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    ActGrossSales, AdjGrossSales, TaxAmount, ProjectDescription)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 values,
             )
     finally:
@@ -154,7 +156,7 @@ def EditRecord(RecordID):
             cur = conn.execute(
                 """UPDATE TaxRecord
                    SET TaxpayerName = ?, DateAssessed = ?, TypeofTax = ?, InTMC = ?,
-                       ActGrossSales = ?, AdjGrossSales = ?, TaxAmount = ?
+                       ActGrossSales = ?, AdjGrossSales = ?, TaxAmount = ?, ProjectDescription = ?
                    WHERE ID = ?""",
                 values + (RecordID,),
             )
@@ -176,9 +178,9 @@ def DeleteRecord(RecordID):
             cur = conn.execute(
                 """INSERT INTO ArchivedRecords
                    (TaxRecordID, TaxpayerName, DateAssessed, TypeofTax, InTMC,
-                    ActGrossSales, AdjGrossSales, TaxAmount, DeleteReason)
+                    ActGrossSales, AdjGrossSales, TaxAmount, DeleteReason, ProjectDescription)
                    SELECT ID, TaxpayerName, DateAssessed, TypeofTax, InTMC,
-                          ActGrossSales, AdjGrossSales, TaxAmount, ?
+                          ActGrossSales, AdjGrossSales, TaxAmount, ProjectDescription, ?
                    FROM TaxRecord
                    WHERE ID = ?""",
                 (reason, RecordID),
@@ -274,7 +276,7 @@ def fetchRecords(conn, year=None, quarter=None, month=None):
 
     return conn.execute(f"""
         SELECT TaxpayerName, DateAssessed, TypeofTax, InTMC,
-               ActGrossSales, AdjGrossSales, TaxAmount
+               ActGrossSales, AdjGrossSales, TaxAmount, ProjectDescription
         FROM TaxRecord
         {where}
         ORDER BY DateAssessed, ID
@@ -291,6 +293,7 @@ def buildReport(conn, report_type, year=None, quarter=None, month=None):
         "actual": round(float(rec["ActGrossSales"]), 2),
         "adjusted": round(float(rec["AdjGrossSales"]), 2),
         "tax": round(float(rec["TaxAmount"]), 2),
+        "desc": rec["ProjectDescription"],
     } for rec in records]
     totals = {key: float(sum((Decimal(str(row[key])) for row in rows), Decimal("0")))
               for key in MONEY_KEYS}
