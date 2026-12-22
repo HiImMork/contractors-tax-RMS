@@ -319,3 +319,9 @@ td.table-actions {
 tr[hidden] {
 	display: none;
 }
+
+#about {
+	position: fixed;
+	bottom: var(--spacing-double);
+	right: var(--spacing-double);
+}

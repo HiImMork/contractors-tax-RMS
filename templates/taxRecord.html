@@ -93,6 +93,8 @@
                 <td>₱ {{ "{:,.2f}".format(record.AdjGrossSales) }}</td>
                 <td>₱ {{ "{:,.2f}".format(record.TaxAmount) }}</td>
                 <td> {{ record.ProjectDescription }} </td>
+                
+                <!-- Buttons -->
                 <td class="table-actions">
                     <button type="button" class="btn btn-primary edit-record-btn"
                         data-action="{{ url_for('EditRecord', RecordID=record.id) }}"
@@ -129,6 +131,13 @@
         </tbody>
     </table>
 </div>
+<!-- About button -->
+ <a href="/about" class="btn btn-primary" id="about">
+    <i class="fa-solid fa-circle-info"></i>
+    <span class="text">
+        About
+    </span>
+ </a>
 <!-- Modals -->
 {% include "modal_recordEntry.html" %}
 {% include "modal_recordDelete.html" %}
