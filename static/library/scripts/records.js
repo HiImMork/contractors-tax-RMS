@@ -1,5 +1,5 @@
 /*  Dynamically handles add, edit, and delete modals.
-    Modal content depends on which button was clicked based on the attribute `data-action=` in taxRecord.html
+    Modal content depends on which button was clicked based on the attribute `data-action` in taxRecord.html
  */
 
 (() => {
@@ -22,53 +22,58 @@
 	actualGrossSales__field = field.recActGrossSales;
 	adjustedGrossSales__field = field.recAdjGrossSales;
 	inTMC__check = field.recInTMC;
-	taxAmount__field = field.recTaxAmount;
+	taxAmount__field = field.taxAmount;
 
 	const taxConfig = JSON.parse(
 		document.getElementById("taxConfig").textContent,
 	);
 
-	/* 	function roundNumber(value) {
-		return Math.round(((parseFloat(value) + Number.EPSILON) * 100) / 100);
-	} */
-
 	// Actual tax computation
-	function computeTax(taxableAmount) {
-		if (taxableAmount < 0) return null;
-		if (taxableAmount > taxConfig.treshold) {
+	// @param adjustedGrossSales__param = adjustedGrossSales to be used to compute for TaxAmount
+	function computeTax(adjustedGrossSales__param) {
+		if (adjustedGrossSales__param < 0) return null;
+		if (adjustedGrossSales__param >= taxConfig.threshold) {
 			const taxAmount =
 				taxConfig.base +
-				(taxableAmount - taxConfig.threshold) * taxConfig.rate;
-			return roundNumber(taxAmount);
+				(adjustedGrossSales__param - taxConfig.threshold) *
+					taxConfig.rate;
+			return Math.round(
+				((parseFloat(taxAmount) + Number.EPSILON) * 100) / 100,
+			);
 		}
 		for (const [lower, upper, tax] of taxConfig.brackets) {
-			if (taxableAmount >= lower && taxableAmount < upper) return tax;
+			if (
+				adjustedGrossSales__param >= lower &&
+				adjustedGrossSales__param < upper
+			)
+				return tax;
 		}
 		return null;
 	}
 
-	function SyncTaxableAmount() {
-		let taxableAmount = parseFloat(actualGrossSales__field.value);
-		if (!Number.isFinite(taxableAmount) || taxableAmount < 0) {
+	/* Syncs value of adjustedGrossSales__field to the changes of actualGrossSales__field */
+	function SyncAdjusted() {
+		const actualGrossSales = parseFloat(actualGrossSales__field.value);
+		if (!Number.isFinite(actualGrossSales) || actualGrossSales < 0) {
 			adjustedGrossSales__field.value = "0.00";
-			taxAmount__field.value = "0.00";
-            return;
+			taxAmount = "0.00";
 		}
-        const adjustedTaxableAmount = inTMC__check ? taxableAmount : taxableAmount * 0.7
-        adjustedGrossSales__field.value = adjustedTaxableAmount.toFixed(2);
-        SyncTax();
+		adjustedGrossSales = inTMC__check
+			? actualGrossSales
+			: actualGrossSales * 0.7;
+		adjustedGrossSales__field.value = adjustedGrossSales.toFixed(2);
+		SyncTaxAmount();
 	}
 
-	inTMC.addEventListener("change", SyncTaxableAmount);
-	actualGrossSales.addEventListener("input", SyncTaxableAmount);
+	/* Syncs value of taxAmount__field to the changes of adjustedGrossSales__field */
+	function SyncTaxAmount() {
+		taxAmount__field.value = computeTax(adjustedGrossSales).toFixed(2);
+	}
 
-	// Validation Message
-	const errorBox = document.getElementById("recordErrors");
-	const errorSummary = document.getElementById("recordErrorList");
+	inTMC__check.addEventListener("change", SyncAdjusted);
+	actualGrossSales__field.addEventListener("input", SyncAdjusted);
 
-	const stepText = actualGrossSales;
-
-	// Function for opening New Record Modal
+	// Loads content for new record
 	function openNew() {
 		recordForm.reset();
 		recordForm.action = recordForm.dataset.addAction;
@@ -76,12 +81,14 @@
 		recordSubmit.innerHTML = `<i class="fa-regular fa-floppy-disk"></i>
         <span class="text">Save record</span>`;
 		field.DateAssessed.value = new Date().toLocaleDateString("en-CA");
-		SyncTaxableAmount();
+		SyncAdjusted();
 		recordModal.showModal();
 	}
 
-	function openEdit(record) {
-		const currentRecord = record.dataset;
+	// Loads modal_recordEntry.html with values of the existing record
+	// @param recordID refers to the ID of the record from TaxRecord
+	function openEdit(recordID) {
+		const currentRecord = recordID.dataset;
 		recordForm.reset();
 		recordForm.action = currentRecord.action;
 		recordTitle.textContent = "Edit record";
@@ -89,26 +96,29 @@
         <span class="text">Save Changes</span>`;
 
 		// Fetches value from database
-		field.TaxpayerName.value = currentRecord.taxpayer;
-		field.DateAssessed.value = currentRecord.date;
-		field.TypeofTax.value = currentRecord.taxType;
-		field.InTMC.checked = currentRecord.inTmc === "1";
-		field.ActGrossSales.value = currentRecord.actual;
-		SyncTaxableAmount();
+		field.recTaxpayerName.value = currentRecord.taxpayer;
+		field.recDateAssessed.value = currentRecord.date;
+		field.recTypeofTax.value = currentRecord.taxType;
+		field.recInTMC.checked = currentRecord.inTmc === "1";
+		field.recActGrossSales.value = currentRecord.actual;
+		SyncAdjusted();
 		recordModal.showModal();
 	}
 
-	function openDelete(record) {
+	// Loads modal__recordDelte.html to delete record.
+	// @param recordID refers to the ID of the record from TaxRecord.
+	function openDelete(recordID) {
 		deleteForm.reset();
-		deleteForm.action = record.dataset.action;
-		deleteTaxpayer.textContent = record.dataset.taxpayer;
+		deleteForm.action = recordID.dataset.action;
+		deleteTaxpayer.textContent = recordID.dataset.taxpayer;
 		deleteModal.showModal();
 	}
 
 	// Hook functions to eventListeners for their respective buttons
+	// For new records
 	document.getElementById("NewRecordBtn").addEventListener("click", openNew);
-
-	// One listener for every row, so it also works for rows added later
+	// Action buttons in the table
+	// @param event refers to value of the attribute `data-action` in taxRecord.html
 	document.addEventListener("click", (event) => {
 		const editBtn = event.target.closest(".edit-record-btn");
 		if (editBtn) return openEdit(editBtn);
@@ -116,13 +126,14 @@
 		const deleteBtn = event.target.closest(".delete-record-btn");
 		if (deleteBtn) return openDelete(deleteBtn);
 
-		// Close and Cancel buttons
+		// Close and Cancel buttons located at the header of both modals.
 		const closeBtn = event.target.closest("[data-close-modal]");
 		if (closeBtn) closeBtn.closest("dialog").close();
 	});
 
-	// Filter keys for actualGrossSales field
-	actualGrossSales.addEventListener("keydown", (e) => {
+	// Input validation for actualGrossSales__field and prevent prohibited charcters from being typed.
+	// @param e refers to the event
+	actualGrossSales__field.addEventListener("keydown", (e) => {
 		// Allows navigation, and modifier keys to be used.
 		if (
 			e.ctrlKey ||
@@ -150,4 +161,72 @@
 			e.preventDefault();
 		}
 	});
+
+	// Form validation
+	const errorBox = document.getElementById("recordErrors");
+	const errorList = document.getElementById("recordErrorList");
+
+	// Lists of fields that needs to be checked
+	const checks = [
+		{
+			input: field.TaxpayerName,
+			label: "Taxpayer's name",
+			test() {
+				return field.TaxpayerName.value.trim()
+					? ""
+					: "Enter the taxpayer's name.";
+			},
+		},
+		{
+			input: field.DateAssessed,
+			label: "Date assessed",
+			test() {
+				const input = field.DateAssessed;
+				if (input.validity.badInput)
+					return "Enter a complete date: month, day and year.";
+				if (!input.value) return "Enter the date assessed.";
+				const year = Number(input.value.split("-")[0]);
+				if (year < 1900 || year > 9999)
+					return "Enter a year between 1900 and 9999.";
+				return "";
+			},
+		},
+		{
+			input: field.TypeofTax,
+			label: "Type of tax",
+			test() {
+				return field.TypeofTax.value ? "" : "Choose a type of tax.";
+			},
+		},
+		{
+			input: actualGrossSales__field,
+			label: "Actual gross sales",
+			test() {
+				if (actualGrossSales__field.value.trim() === "")
+					return "Actual Gross Sales field cannot be empty.";
+				if (Number(actualGrossSales__field.value) < 0)
+					return "Actual gross sales cannot be a negative amount.";
+				return "";
+			},
+		},
+	];
+
+	// Toggles the visibility of message under the field and marks them invalid.
+	// @param check refers to the form which the error message should show up.
+	// @param message refers to the message to be shown under the input.
+	function validateForm(check, message) {
+		const inputFields = document.getElementById(`${check.input.id}Error`);
+		if (message) check.input.setAttribute("aria-invalid", "true");
+		else check.input.removeAttribute("aria-invalid");
+		if (!inputFields) return;
+
+		if (message){
+			const icon = document.createElement("i");
+			icon.className = "fa-solid fa-circle-exclamation";
+			icon.setAttribute("aria-hidden", "true");
+			inputFields.replaceChild(icon, " ", message); // adds the message and icon as child element
+		} else inputFields.replaceChildren(); // removes any child elements from the input
+		inputFields.hidden = !message; // Hides the input field if there is no message to show
+	}
+
 })();
