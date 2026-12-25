@@ -45,9 +45,12 @@ PRINT_TAX_LABELS = {
     "Building Tax": "Contractor's Business Tax (for building)",
 }
 
+# This function is not needed.
+""" 
 def reformatFloat(value):
     return value.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
-    
+     """
+
 # Actual tax computation. If lower than threshold, refer to tax bracket.
 def computeTax(gross_sales) -> float:
     gs = float(str(gross_sales))
@@ -56,7 +59,7 @@ def computeTax(gross_sales) -> float:
     if gs >= EXCESS_THRESHOLD:
         tax = BASE_EXCESS_TAX + (gs - EXCESS_THRESHOLD) * EXCESS_RATE
         # return tax.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        return reformatFloat(tax)
+        return tax
     for lower, upper, tax in TAX_BRACKET:
         if lower <= gs < upper:
             return float(tax)
@@ -80,7 +83,7 @@ def parseMoney(raw, field):
         abort(400, f"Invalid amount for {field}")
     if not value.is_finite() or value < 0:
         abort(400, f"Invalid amount for {field}")
-    return reformatFloat(value)
+    return value
 
 # Gets value from the database and insert it in the fields
 def parseRecordForm():
@@ -102,7 +105,7 @@ def parseRecordForm():
     if in_tmc:
         adjusted = actual
     else:
-        adjusted = reformatFloat(actual * OUTSIDE_TMC_FACTOR)
+        adjusted = actual * OUTSIDE_TMC_FACTOR
     tax = computeTax(adjusted)
 
     return (
@@ -207,7 +210,7 @@ def DeleteRecord(RecordID):
 
 # Formats tax amount to Philippine Peso (₱) for printing
 def peso(value):
-    amount = reformatFloat(Decimal(str(value)))
+    amount = Decimal(str(value))
     return f"₱\u00a0{amount:,.2f}"
 
 # Reformats date value to MMMM DD, YYY or the standard date format used in the Philippines.

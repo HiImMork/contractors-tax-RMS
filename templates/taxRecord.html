@@ -93,7 +93,7 @@
                 <td>₱ {{ "{:,.2f}".format(record.AdjGrossSales) }}</td>
                 <td>₱ {{ "{:,.2f}".format(record.TaxAmount) }}</td>
                 <td> {{ record.ProjectDescription }} </td>
-                
+
                 <!-- Buttons -->
                 <td class="table-actions">
                     <button type="button" class="btn btn-primary edit-record-btn"
@@ -118,26 +118,27 @@
                 </td>
             </tr>
             {% else %}
-            <tr>
-                <td colspan="8">No records yet. Select New Record to add the first one.</td>
+            <tr id="emptyTable">
+                <td colspan="10">~~~~~~~~~ No records yet. Select New Record to add the first one. ~~~~~~~~~</td>
             </tr>
             {% endfor %}
+
             {% if TaxRecord %}
             <!-- Shown by recordFilters.js when the search and filters match nothing -->
             <tr id="noMatchRow" hidden>
-                <td colspan="8" id="noMatchText">No records match the current search and filters.</td>
+                <td colspan="10" id="noMatchText">~~~~~~~~~ No records match the current search and filters. ~~~~~~~~~</td>
             </tr>
             {% endif %}
         </tbody>
     </table>
 </div>
 <!-- About button -->
- <a href="/about" class="btn btn-primary" id="about">
+<a href="/about" class="btn btn-primary" id="about">
     <i class="fa-solid fa-circle-info"></i>
     <span class="text">
         About
     </span>
- </a>
+</a>
 <!-- Modals -->
 {% include "modal_recordEntry.html" %}
 {% include "modal_recordDelete.html" %}
