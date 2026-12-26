@@ -1,4 +1,5 @@
 // Search and filters for the tax records table.
+// They work on the rows already on the page, so results update as you type and the server isn't involved.
 (() => {
     const bar = document.getElementById("recordFilters");
     if (!bar) return; // no records yet, so no filter bar
@@ -17,8 +18,10 @@
     const NO_MATCH_DEFAULT = noMatchText.textContent;
     const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+    // Lowercase and drop accents, so "pena" finds "Peña" and "JOSE" finds "José"
     const normalize = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+    // Read each row's values once, from the data-* attributes set in taxRecord.html
     const records = [...document.querySelectorAll("tr[data-record]")].map((row) => ({
         row,
         name: normalize(row.dataset.name),
@@ -28,32 +31,30 @@
     }));
     const total = records.length;
 
-    // Takes the declared tax types from route.py.
+    // Records saved before Type of Tax became a fixed list may have other values: add them to the dropdown too
     const knownTypes = new Set([...typeSelect.options].map((option) => option.value));
     [...new Set(records.map((rec) => rec.type))]
         .filter((type) => type && !knownTypes.has(type))
         .sort()
         .forEach((type) => typeSelect.append(new Option(type, type)));
 
-    // Reads filters as specified in the input
     function readFilters() {
         return {
             terms: normalize(nameInput.value).split(/\s+/).filter(Boolean),
             type: typeSelect.value,
             inside: insideBox.checked,
             outside: outsideBox.checked,
-            from: fromInput.value,
+            from: fromInput.value, // "" until a complete date is entered
             to: toInput.value,
         };
     }
 
-    // Checks if the filters are in default state.
     function isDefault(f) {
         return !f.terms.length && !f.type && f.inside && f.outside && !f.from && !f.to;
     }
 
-    // Matches all records based on the filters selected/specified...
     function matches(rec, f) {
+        // Every word typed must appear somewhere in the name, in any order
         if (f.terms.some((term) => !rec.name.includes(term))) return false;
         if (f.type && rec.type !== f.type) return false;
         if (rec.inTmc ? !f.inside : !f.outside) return false;
@@ -73,13 +74,11 @@
         return b;
     }
 
-    /* Dynamically updates the record counter as the table is being filetered */
     function updateCount(shown, filtering) {
         if (filtering) countEl.replaceChildren("Showing ", strong(shown), " of ", strong(total), " Records.");
         else countEl.replaceChildren("Showing all ", strong(total), " Records.");
     }
 
-    /* Applying the filters */
     function apply() {
         const f = readFilters();
         const filtering = !isDefault(f);

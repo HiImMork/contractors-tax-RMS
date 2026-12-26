@@ -3,15 +3,15 @@ footer {
 }
 
 footer a {
-	color: var(--secondary-400);
+	color: var(--accent-400);
 }
 
 footer a:hover {
-	color: var(--secondary-600);
+	color: var(--accent-500);
 }
 
 footer .container {
-	padding: var(--spacing-default);
+    padding: var(--spacing-default);
 	background-color: var(--primary-700);
 	color: var(--text-300);
 }
@@ -21,8 +21,7 @@ footer .container > div:first-of-type {
 	justify-content: flex-start;
 	align-items: center;
 	gap: var(--spacing-default);
-	padding: var(--spacing-quadruple) var(--spacing-quadruple)
-		var(--spacing-half);
+	padding: var(--spacing-quadruple) var(--spacing-quadruple) var(--spacing-half);
 }
 
 footer .container > div:first-of-type img {
@@ -41,44 +40,8 @@ footer .container > div:first-of-type img {
 	color: var(--text-50);
 }
 
-footer div.hr {
-	position: relative;
-	width: 80%;
-	margin: var(--spacing-default) auto;
-	border: 1px solid var(--secondary-400);
-	overflow: visible;
-}
-
-footer div.hr img {
-	--decoration-size: 24px;
-	position: absolute;
-	width: 24px;
-	height: auto;
-	top: 0;
-	left: 50%;
-	translate: -50% -50%;
-}
-
-footer div.hr::before,
-footer div.hr::after {
-	content: "";
-	position: absolute;
-	width: 2px;
-	height: 2px;
-	top: 0;
-	rotate: 45deg;
-	background: var(--secondary-400);
-	border: solid var(--secondary-500);
-}
-
-footer div.hr::before {
-	left: 0;
-	translate: -50% -50%;
-}
-
-footer div.hr::after {
-	right: 0;
-	translate: 50% -50%;
+footer hr {
+	margin: var(--spacing-half) 0;
 }
 
 footer .attribution {

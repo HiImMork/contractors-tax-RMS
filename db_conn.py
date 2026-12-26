@@ -1,23 +1,17 @@
-# Handles DB connection and table initialization (only if the table does not exists in the database already).
-
 import sqlite3
 
 # Database name is arbitrary. Change the value (only) as needed.
 DB_NAME = "main.db"
 
-# Fetches data from the database
 def fetch():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
-# Initializes the tables if it doesn't exists already.
+# Initializes tables if not already.
 def init():
     conn = fetch()
-
-    # Query to create TaxRecord table.
-    # TaxRecord table contains all active records and is displayed in taxRecord.html
     conn.execute("""
         CREATE TABLE IF NOT EXISTS "TaxRecord" (
         "id"	INTEGER NOT NULL UNIQUE,
@@ -33,8 +27,8 @@ def init():
     );
     """)
 
-    # Query for creating ArchivedRecords.
-    # ArchivedRecords table contains "deleted" records.
+    # Holds copies of deleted TaxRecord rows, together with the reason for deletion.
+    # OriginalID is deliberately not a foreign key: the original row no longer exists.
     conn.execute("""
         CREATE TABLE IF NOT EXISTS "ArchivedRecords" (
         "ArchiveID"     INTEGER NOT NULL UNIQUE,
@@ -58,4 +52,4 @@ def init():
 
 if __name__ == "__main__":
     init()
-    print("Database loaded!")
+    print("Database was successfully initialized!")

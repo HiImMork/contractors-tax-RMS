@@ -92,12 +92,6 @@
 	box-sizing: border-box;
 }
 
-body {
-	font-size: 1rem;
-	font-weight: 500;
-	line-height: normal;
-}
-
 a {
 	text-decoration: none;
 	color: var(--primary-500);
@@ -324,16 +318,4 @@ td.table-actions {
 
 tr[hidden] {
 	display: none;
-}
-
-#emptyTable {
-	color: var(--secondary-800);
-	font-style: italic;
-	text-align: center;
-}
-
-#about {
-	position: fixed;
-	bottom: var(--spacing-double);
-	right: var(--spacing-double);
 }

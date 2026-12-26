@@ -3,21 +3,18 @@ import calendar
 from io import BytesIO
 from flask import Flask as fsk, render_template, request, redirect, abort, url_for, jsonify, send_file
 from datetime import date
-from decimal import  Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 APP = fsk(__name__)
-init()
 
-EXCESS_THRESHOLD = float(2000000) # Threshold for those exceeding the max upper end of the tax bracket
-BASE_EXCESS_TAX = float("22960") # Base excess tax for 
-EXCESS_RATE = float("0.9075") * float("0.01")
-OUTSIDE_TMC_FACTOR = float(0.75) # This is required for contractors/taxpayers who are based outside of Trece Martires City and has business permit from another city/municipality.
+EXCESS_THRESHOLD = Decimal("2000000")
+BASE_EXCESS_TAX = Decimal("22960")
+EXCESS_RATE = Decimal("0.9075") * Decimal("0.01")
+OUTSIDE_TMC_FACTOR = Decimal("0.7")
 TAX_TYPES = ("Contractor's Tax", "Building Tax")
-
-# Tax brackets for those taxpayers who have less than 2,000,000 (actual) gross sales.
 TAX_BRACKET = [
     (0,         5_000,     55),
     (5_000,     10_000,    123),
@@ -39,31 +36,22 @@ TAX_BRACKET = [
     (1_000_000, 2_000_000, 22960),
 ]
 
-# For the printable order of payment.
+# How each stored Type of Tax is printed on the Order of Payment
 PRINT_TAX_LABELS = {
     "Contractor's Tax": "Contractor's Business Tax",
     "Building Tax": "Contractor's Business Tax (for building)",
 }
 
-# This function is not needed.
-""" 
-def reformatFloat(value):
-    return value.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
-     """
-
-# Actual tax computation. If lower than threshold, refer to tax bracket.
-def computeTax(gross_sales) -> float:
-    gs = float(str(gross_sales))
+def computeTax(gross_sales) -> Decimal:
+    gs = Decimal(str(gross_sales))
     if gs < 0:
         raise ValueError("Gross sales cannot be negative")
     if gs >= EXCESS_THRESHOLD:
         tax = BASE_EXCESS_TAX + (gs - EXCESS_THRESHOLD) * EXCESS_RATE
-        # return tax.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        return tax
+        return tax.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     for lower, upper, tax in TAX_BRACKET:
         if lower <= gs < upper:
-            return float(tax)
-
+            return Decimal(tax)
 
 def taxConfig():
     return {
@@ -75,37 +63,37 @@ def taxConfig():
         "outsideDenominator": OUTSIDE_TMC_FACTOR.as_integer_ratio()[1],
     }
 
-# Add comma(,) group digits in numbers stored as money
+
 def parseMoney(raw, field):
     try:
         value = Decimal((raw or "").replace(",", "").strip())
-    except InvalidOperation :
+    except InvalidOperation:
         abort(400, f"Invalid amount for {field}")
     if not value.is_finite() or value < 0:
         abort(400, f"Invalid amount for {field}")
-    return value
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-# Gets value from the database and insert it in the fields
+
 def parseRecordForm():
     taxpayer = request.form.get("TaxpayerName", "").strip()
     tax_type = request.form.get("TypeofTax", "").strip()
     project_description = request.form.get("ProjectDescription", "").strip()
     if not taxpayer:
-        abort(400, "Please enter the name of taxpayer.")
+        abort(400, "Taxpayer name is required")
     if tax_type not in TAX_TYPES:
         abort(400, "Invalid type of tax")
 
     try:
         date_assessed = date.fromisoformat(request.form.get("DateAssessed", ""))
     except ValueError:
-        abort(400, "Please enter a valid date. No time travellers allowed here.")
+        abort(400, "Invalid date")
 
     in_tmc = 1 if request.form.get("InTMC") else 0
     actual = parseMoney(request.form.get("ActGrossSales"), "Actual Gross Sales")
     if in_tmc:
         adjusted = actual
     else:
-        adjusted = actual * OUTSIDE_TMC_FACTOR
+        adjusted = (actual * OUTSIDE_TMC_FACTOR).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     tax = computeTax(adjusted)
 
     return (
@@ -120,7 +108,7 @@ def parseRecordForm():
         project_description
     )
 
-# Displays Tax Record page. 
+
 @APP.route("/")
 def DisplayTaxRecord():
     conn = fetch()
@@ -142,7 +130,6 @@ def DisplayTaxRecord():
         tax_types=TAX_TYPES,
     )
 
-# Insert values into TaxRecords table as new record
 @APP.route("/records/add", methods=["POST"])
 def AddRecord():
     values = parseRecordForm()
@@ -160,7 +147,6 @@ def AddRecord():
         conn.close()
     return redirect(url_for("DisplayTaxRecord"))
 
-# Insert values into existing record in TaxRecords table overwriting old values.
 @APP.route("/records/<int:RecordID>/edit", methods=["POST"])
 def EditRecord(RecordID):
     values = parseRecordForm()
@@ -175,18 +161,17 @@ def EditRecord(RecordID):
                 values + (RecordID,),
             )
             if cur.rowcount == 0:
-                abort(404, "No record found.")
+                abort(404)
     finally:
         conn.close()
 
     return redirect(url_for("DisplayTaxRecord"))
 
-# Delete Record
 @APP.route("/records/<int:RecordID>/delete", methods=["POST"])
 def DeleteRecord(RecordID):
     reason = request.form.get("DeleteReason", "").strip()
     if not reason:
-        abort(400, "Cannot delete record. Please provide a reason for deletion.")
+        abort(400, "A reason for deletion is required")
     conn = fetch()
     try:
         with conn:
@@ -201,32 +186,31 @@ def DeleteRecord(RecordID):
                 (reason, RecordID),
             )
             if cur.rowcount == 0:
-                abort(404, "Cannot delete record. Record not found")
+                abort(404)
             conn.execute("DELETE FROM TaxRecord WHERE ID = ?", (RecordID,))
     finally:
         conn.close()
 
     return redirect(url_for("DisplayTaxRecord"))
 
-# Formats tax amount to Philippine Peso (₱) for printing
 def peso(value):
-    amount = Decimal(str(value))
+    """A peso amount for printing, such as '₱ 3,953.00'. The space is non-breaking so the sign never lands alone on a line."""
+    amount = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return f"₱\u00a0{amount:,.2f}"
 
-# Reformats date value to MMMM DD, YYY or the standard date format used in the Philippines.
 def longDate(text):
+    """'2026-11-05' (or '2026-11-05 08:30:00') as 'November 5, 2026'. Anything that isn't a date is shown as it is."""
     try:
         d = date.fromisoformat(str(text)[:10])
     except ValueError:
         return str(text)
     return f"{calendar.month_name[d.month]} {d.day}, {d.year}"
 
-# Changes the label displayed in the order of payment
 def printTaxLabel(stored):
+    """The wording printed for a stored Type of Tax. Unknown values are printed as they are."""
     return PRINT_TAX_LABELS.get(stored, stored)
 
-# Route for the printable order of payment.
-# This must be printed on an A5 piece of paper. HINT: A5 is roughly half of an A4 paper cross-wise or 148mm.
+# The Order of Payment for one record, laid out to print on A5 paper
 @APP.route("/records/<int:RecordID>/order-of-payment")
 def OrderOfPayment(RecordID):
     conn = fetch()
@@ -242,7 +226,7 @@ def OrderOfPayment(RecordID):
         conn.close()
 
     if record is None:
-        abort(404, "No record found in the database. Please make sure that the record exists. \n\n\n Please do not manually enter the ID in the address bar.")
+        abort(404)
 
     return render_template(
         "orderOfPayment.html",
@@ -255,7 +239,6 @@ def OrderOfPayment(RecordID):
         tax_amount=peso(record["TaxAmount"]),
     )
 
-# Report types
 REPORTS = {
     "year":    {"label": "Per Year",    "filters": ["year"]},
     "quarter": {"label": "Per Quarter", "filters": ["year", "quarter"]},
@@ -344,7 +327,7 @@ def intParam(name, low, high):
 def loadReport():
     report_type = request.args.get("type", "")
     if report_type not in REPORTS:
-        abort(400, "Selected report type does not exist.")
+        abort(400, "Unknown report type")
     filters = REPORTS[report_type]["filters"]
     year = intParam("year", 1900, 9999) if "year" in filters else None
     quarter = intParam("quarter", 1, 4) if "quarter" in filters else None
@@ -356,7 +339,7 @@ def loadReport():
     finally:
         conn.close()
 
-# Convert datevalue to text 
+
 def toExcelDate(text):
     try:
         return date.fromisoformat(text)
@@ -445,7 +428,6 @@ def buildWorkbook(report):
     buffer.seek(0)
     return buffer
 
-# Display report generation page
 @APP.route("/reportsGeneration")
 def generateReport():
     return render_template(
@@ -455,12 +437,10 @@ def generateReport():
         months=MONTH_NAMES,
     )
 
-# Fetch data from db as JSON
 @APP.route("/reportsGeneration/data")
 def reportData():
     return jsonify(loadReport())
 
-# Export report
 @APP.route("/reportsGeneration/export")
 def reportExport():
     report = loadReport()
